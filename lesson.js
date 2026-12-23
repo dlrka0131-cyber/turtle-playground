@@ -314,11 +314,13 @@
         <div class="options">${m.options.map((o, i) => `<button class="option${st.pick === i ? ' picked' : ''}" data-opt="${i}" type="button"${st.done ? ' disabled' : ''}>${o}</button>`).join('')}</div>
         <div class="actions"><button class="big-btn run" id="run" type="button"${st.pick === undefined ? ' disabled' : ''}>▶ 실행해서 확인하기</button></div>`;
     } else if (m.kind === 'goal') {
+      html += playNote(m.play);
       if (m.bank) html += `<div class="bank"><span class="bank-label">🧩 단어 버튼 (누르면 써져요)</span>${m.bank.map(b => `<button class="bank-btn" data-bank="${esc(b).replace(/"/g, '&quot;')}" type="button">${esc(b)}</button>`).join('')}</div>`;
       html += `<textarea class="free-editor" id="free-code" spellcheck="false"></textarea>
         <div class="actions"><button class="big-btn run" id="run" type="button">▶ 실행하기</button><button class="big-btn soft" id="free-reset" type="button">↺ 처음 코드로</button><button class="big-btn soft" id="hint-btn" type="button">💡 힌트 보기</button></div>
         <div class="hint-box" id="hint"></div>`;
     } else if (m.kind === 'pick') {
+      if (m.head) html += `<details class="pick-head"><summary>👀 이미 써 있는 코드 보기 (눌러서 펼치기)</summary><pre class="answer-code">${esc(m.head)}</pre></details>`;
       html += `<div class="pick-list" id="pick-list"></div>
         <div class="bank"><span class="bank-label">🧩 한글 설명에 맞는 코드를 <b>순서대로</b> 골라 눌러요. 잘못 넣은 줄은 눌러서 비워요.</span>${m.bank.map(b => `<button class="bank-btn" data-pick="${esc(b).replace(/"/g, '&quot;')}" type="button">${esc(b)}</button>`).join('')}</div>
         <div class="actions"><button class="big-btn run" id="run" type="button">▶ 실행하기</button><button class="big-btn soft" id="hint-btn" type="button">💡 힌트 보기</button></div>
@@ -550,7 +552,7 @@
     }
     const { text, mine } = composeCode(m);
     showFullCode(text, mine);
-    runPython(text).then(() => {
+    runPython(text, m).then(() => {
       if (m.kind === 'predict') {
         const right = state[cur].pick === m.answer;
         if (!state[cur].done) state[cur].right = right;
@@ -658,12 +660,12 @@
     }
     clearTimeout(window.__turtleTimer); window.__turtleTimer = null;
   }
-  function friendlyError(err, code) {
+  function friendlyError(err, code, extra = 0) {
     const s = err.toString();
     let line = '';
     try {
       const n = err.traceback && err.traceback[0] && err.traceback[0].lineno;
-      const text = n > PRELUDE_LINES && code.split('\n')[n - 1 - PRELUDE_LINES];
+      const text = n > PRELUDE_LINES + extra && code.split('\n')[n - 1 - PRELUDE_LINES - extra];
       if (text && text.trim()) line = `<br><span style="font-family:'JetBrains Mono',monospace;background:#fff;padding:2px 8px;border-radius:6px">${esc(text.trim())}</span> 이 줄을 확인해 보세요.`;
     } catch (e) {}
     if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(code.replace(/#.*$/gm, '').replace(/"[^"]*"/g, ''))) return '⌨️ 코드에 한글이 들어갔어요! <b>한/영</b> 키를 눌러 영어로 바꿔 주세요.' + line;
@@ -700,11 +702,38 @@
   $('ask-ok').onclick = askSubmit;
   askInput.addEventListener('keydown', e => { if (e.key === 'Enter') askSubmit(); });
 
-  function runPython(code) {
-    $('stage-status').textContent = '움직이는 중…';
-    return stopOldTimers().then(() => runPythonNow(code));
+  // 자동 조작 채점 (play): 키보드·마우스·타이머·랜덤을 쓰는 미션도 "그려진 그림"으로 맞았는지 볼 수 있게,
+  // 학생 코드 앞에서 onkey 등을 가로채 두었다가, 뒤에서 정해진 순서대로 대신 눌러 준다.
+  //   play: { seq: ['Up', 'Left', 3, [100, 50]], ans: '6', stamp: true }
+  //   seq 의 글자 = 키, 숫자 = 타이머 몇 번, [x, y] = 마우스 클릭. stamp 는 끝난 뒤 거북이들이 있는 자리에 도장을 찍는다.
+  function playWrap(m, code) {
+    const p = m && m.play;
+    if (!p) return { head: '', tail: '' };
+    const head = ['import random', 'random.seed(7)', '_K = {}', '_C = []', '_T = []', '_L = []',
+      'def _onkey(f, k):', '    _K[k] = f', 'def _listen():', '    _L.append(1)',
+      'def _click(f, btn=1, add=None):', '    _C.append(f)', 'def _timer(f, t=0):', '    _T.append(f)',
+      'turtle.onkey = _onkey', 'turtle.listen = _listen', 'turtle.onscreenclick = _click', 'turtle.ontimer = _timer',
+      'turtle.textinput = lambda a, b: "' + (p.ans || '5') + '"',
+      '_old = list(turtle.Screen().turtles())'].join('\n') + '\n';   // 앞 실행에서 남은 거북이는 도장에서 뺀다
+    const tail = [''];
+    (p.seq || []).forEach(a => {
+      if (typeof a === 'number') tail.push('for _n in range(' + a + '):', '    if _T:', '        _T.pop(0)()');
+      else if (Array.isArray(a)) tail.push('if _C:', '    _C[-1](' + a[0] + ', ' + a[1] + ')');
+      else tail.push('if _L and "' + a + '" in _K:', '    _K["' + a + '"]()');
+    });
+    if (p.stamp) tail.push('for _s in turtle.Screen().turtles():', '    if _s not in _old and _s.isvisible():', '        _s.stamp()');
+    return { head, tail: tail.join('\n') + '\n' };
   }
-  function runPythonNow(code) {
+  const KEY_ICON = { Up: '↑', Down: '↓', Left: '←', Right: '→' };
+  const playNote = p => !p || !(p.seq || []).length ? '' : '<div class="play-note">🤖 ▶ 실행하면 대신 눌러 봐요: <b>'
+    + p.seq.map(a => typeof a === 'number' ? '⏱️' + a + '번' : Array.isArray(a) ? '🖱️(' + a.join(', ') + ')' : (KEY_ICON[a] || a)).join(' → ') + '</b></div>';
+
+  function runPython(code, m) {
+    $('stage-status').textContent = '움직이는 중…';
+    return stopOldTimers().then(() => runPythonNow(code, m));
+  }
+  function runPythonNow(code, m) {
+    const w = playWrap(m);
     askEl.classList.remove('open'); askResolve = null;
     outputEl.textContent = '';
     stage.innerHTML = '<div id="mycanvas"></div>';
@@ -714,20 +743,20 @@
     Sk.TurtleGraphics.target = 'mycanvas';
     Sk.TurtleGraphics.width = Math.max(320, stage.clientWidth);
     Sk.TurtleGraphics.height = Math.max(300, stage.clientHeight);
-    return Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, PRELUDE + code, true)).then(
+    return Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, PRELUDE + w.head + code + w.tail, true)).then(
       () => {
         $('stage-status').textContent = '✨ 완성!';
         // 키보드 입력은 거북이 무대가 선택되어 있어야 들린다 (▶ 버튼에 선택이 남아 있으면 키가 안 먹는다)
         const c = $('mycanvas');
         if (c) c.focus({ preventScroll: true });
       },
-      err => { $('stage-status').textContent = '😵 에러'; throw friendlyError(err, code); }
+      err => { $('stage-status').textContent = '😵 에러'; throw friendlyError(err, code, w.head.split('\n').length - 1); }
     );
   }
 
   // ---------- 목표 그림: 정답 코드를 몰래 돌려 흐린 그림으로 깔고, 내 그림과 비교한다 ----------
   const PREP_TEXT = PREP.map(p => p.given).join('\n') + '\n';
-  const pickCode = (m, get) => (m.noPrep ? '' : PREP_TEXT) + m.steps.map((st, i) => '    '.repeat(st.indent || 0) + get(st, i)).join('\n') + '\n';
+  const pickCode = (m, get) => (m.noPrep ? '' : PREP_TEXT) + (m.head ? m.head + '\n' : '') + m.steps.map((st, i) => '    '.repeat(st.indent || 0) + get(st, i)).join('\n') + '\n';
   const solutionOf = m => m.kind === 'pick' ? pickCode(m, st => st.code) : m.kind === 'order' ? (m.noPrep ? '' : PREP_TEXT) + m.lines.join('\n') + '\n' : m.solution;
   const CELL = 6;
   // 거북이 모양(맨 위 층)은 빼고, 그려진 선·색만 한 장으로 모은다
@@ -775,7 +804,7 @@
     const cover = covered / refN, clean = valid / mineN, color = both ? sameColor / both : 0;
     return { ok: cover >= 0.94 && clean >= 0.94 && color >= 0.8, close: cover >= 0.7 && clean >= 0.7, cover, clean, color };
   }
-  let goalRef = null, goalToken = 0;
+  let goalRef = null, goalPix = null, goalToken = 0;
   function clearGoal() { goalToken++; goalRef = null; stage.style.backgroundImage = ''; }
   function showGoal(m) {
     clearGoal();
@@ -783,6 +812,7 @@
     if (run) run.disabled = true;
     stopOldTimers().then(() => {
       if (token !== goalToken) return;
+      outputEl.textContent = '';   // 앞 미션의 말풍선이 남아 있으면 무대 높이가 달라져 정답도 탈락한다. 먼저 비우고 크기를 잰다
       const w = Math.max(320, stage.clientWidth), h = Math.max(300, stage.clientHeight);
       const holder = document.createElement('div');
       holder.id = 'goalcanvas';
@@ -792,10 +822,11 @@
       Sk.TurtleGraphics = Sk.TurtleGraphics || {};
       Object.assign(Sk.TurtleGraphics, { target: 'goalcanvas', width: w, height: h, animate: false });
       const finish = () => { Sk.TurtleGraphics.animate = true; holder.remove(); if (token === goalToken && $('run')) $('run').disabled = false; };
-      return Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, PRELUDE + 'turtle.tracer(0)\n' + solutionOf(m) + '\nturtle.update()\n', true)).then(() => {
+      return Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, PRELUDE + playWrap(m).head + 'turtle.tracer(0)\n' + solutionOf(m) + '\n' + playWrap(m).tail + '\nturtle.update()\n', true)).then(() => {
         const cv = capture('goalcanvas');
         if (cv && token === goalToken) {
           goalRef = toGrid(cv);
+          goalPix = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
           const faded = document.createElement('canvas');
           faded.width = cv.width; faded.height = cv.height;
           const g = faded.getContext('2d');
@@ -813,10 +844,24 @@
   // 창 크기가 바뀌면 무대 크기도 바뀌므로 목표 그림을 다시 만든다
   let resizeTimer = null;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (isGoal(MISSIONS[cur])) showGoal(MISSIONS[cur]); }, 400); });
-  function matchGoal() {
+  // strict: 글씨·굵기처럼 작은 차이가 중요한 미션은 점(픽셀) 단위로 비교한다 (정답과 다른 점이 3% 넘으면 탈락)
+  function samePixels(cv) {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    if (!goalPix || d.length !== goalPix.length) return false;
+    let ink = 0, diff = 0;
+    for (let p = 0; p < d.length; p += 4) {
+      const a = goalPix[p + 3] >= 100, b = d[p + 3] >= 100;
+      if (a) ink++;
+      if (a !== b || (a && Math.abs(d[p] - goalPix[p]) + Math.abs(d[p + 1] - goalPix[p + 1]) + Math.abs(d[p + 2] - goalPix[p + 2]) > 60)) diff++;
+    }
+    return ink > 0 && diff <= ink * 0.03;
+  }
+  function matchGoal(m) {
     const cv = capture('mycanvas');
     if (!goalRef || !cv) return { ok: false };
-    return compareGrids(goalRef, toGrid(cv));
+    const v = compareGrids(goalRef, toGrid(cv));
+    if (m && m.strict && v.ok && !samePixels(cv)) return { ok: false, close: true };
+    return v;
   }
 
   // ---------- 완료 버튼 (이 브라우저에 저장) ----------

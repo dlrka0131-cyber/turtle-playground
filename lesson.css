@@ -247,3 +247,8 @@ body {
 .pick-ko .ind { display: inline-block; width: 1.6em; }
 .pick-row code { font: 600 1.15rem 'JetBrains Mono', monospace; color: #6D8279; white-space: pre; }
 .pick-row code.filled { color: #E8F5EF; }
+
+/* 자동 조작 안내, 고르기의 앞부분 코드 */
+.play-note { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #fff3d6; font-weight: 700; }
+.pick-head { margin: 8px 0; font-weight: 700; cursor: pointer; }
+.pick-head pre { max-height: 220px; overflow: auto; }

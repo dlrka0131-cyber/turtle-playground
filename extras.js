@@ -868,20 +868,791 @@
     rebuild: b => [b[0], P4.def, P4.call, P4.again, P4.mine, P4.three, P4.small, P4.paren, P4.angle, P4.name, P4.pick, P4.house, Object.assign({}, b[6], { title: '나만의 그림 만들기 🎨', code: '', placeholder: '여기에 직접 써 보세요!  🐢 거북이 데려오기 3줄부터 시작해요', talk: '이번엔 <b>완전히 빈 화면</b>이에요! 오늘 배운 <b>나만의 명령</b>(def)을 만들어서 마음대로 그려 보세요.<br>맨 먼저 <b>거북이 데려오기 3줄</b>부터 써요. 명령을 한 번 만들고 여러 번 불러서 그림을 꾸며 보세요. 꽃, 눈사람, 마을 무엇이든 좋아요!' })],
   });
 
-  // ---------- 5차시 ----------
+  // ---------- 5차시: 1~4차시 방식으로 통째로 다시 짰다 ----------
+  // 네모 명령 다시 쓰기 → 돌고 또 그리기 → 버튼으로 조립(길다!) → 반복에 명령 넣기 →
+  // 직접 쓰기 → 고치기·바꾸기(횟수·각도·띄어쓰기·색 순서) → 코드 고르기 → 빈 화면에서 세모 꽃
+  const FL = 't.pensize(3)\nt.speed(0)';
+  const SQF = code('def square():', '    for i in range(4):', '        t.forward(100)', '        t.left(90)');
+  const flower = (n, deg, color) => code(FL, ...(color ? [`t.color("${color}")`] : []), SQF, '', `for i in range(${n}):`, '    square()', `    t.left(${deg})`);
+  const SQBOX = { box: [G('for i in range(4):', '4번 해 줘!'), BOX(G('t.forward(100)', '앞으로 100'), G('t.left(90)', '왼쪽으로 돌기'))], label: '📦 square 명령 상자 안' };
+  const SQCARD = [G('def square():', '"square" 명령 만들기'), SQBOX];
+  const FASTG = G('t.speed(0)', '가장 빠르게!');
+  const P5 = {
+    again: { title: '네모 명령 다시 만들기 ⬜',
+      talk: '오늘은 지난 시간에 만든 <b>square(네모)</b> 명령으로 <b>꽃</b>을 피워요.<br>먼저 기억을 살려서 <b>명령을 만드는 줄</b>과 <b>부르는 줄</b>을 직접 써 보세요. 상자 안은 써 있어요.',
+      lines: [{ prep: true },
+        { write: 'def square():', note: '"square" 명령 만들기', placeholder: '✏️ 새 명령을 만드는 줄을 직접 써 보세요' },
+        SQBOX,
+        { write: 'square()', note: '네모 명령 실행!', placeholder: '✏️ 네모 명령을 부르는 줄을 직접 써 보세요' }],
+      done: '네모 하나! ⬜ 잘 기억하고 있네요. 이제 이 네모로 꽃을 만들어 볼게요. <b>다음 →</b>' },
+    twist: { title: '돌고 또 그리기 🔄',
+      talk: '네모를 그리고 <b>조금 돈 다음</b> 한 번 더 그리면 어떻게 될까요?<br>두 네모 사이에 <b>왼쪽으로 도는 줄</b>을 직접 써 보세요. 숫자는 <b>마음대로</b>! 여러 번 바꿔 실행해 봐도 좋아요.',
+      lines: [{ prep: true }, ...SQCARD, G('square()', '네모 1'),
+        { write: 't.left(@)', note: '조금 돌기', placeholder: '✏️ 왼쪽으로 도는 줄을 직접 써 보세요' },
+        G('square()', '네모 2')],
+      done: '네모 2개가 비스듬히 겹쳤어요! 👀 이걸 계속하면 <b>꽃</b>이 될 것 같죠? <b>다음 →</b>' },
+    four: { kind: 'goal', title: '🧩 조립하기! 꽃잎 4장',
+      talk: '<b>square</b> 명령은 이미 만들어져 있어요. 단어 버튼으로 흐린 그림처럼 <b>네모 4개</b>를 돌려 가며 그려 보세요.<br>네모를 하나 그릴 때마다 <b>얼마나 돌아야</b> 할까요? 4번 돌면 딱 한 바퀴예요.',
+      start: PT + FL + '\n' + SQF + '\n', solution: PT + flower(4, 90) + '\n',
+      bank: ['square()', 't.left( )'],
+      clue: '🍀 말로 해 보면 <b>네모 → 돌기</b>를 4번이에요.<br>한 바퀴는 360. <b>360 ÷ 4 = ?</b>',
+      done: '꽃잎 4장 완성! 🍀 그런데 같은 두 줄을 <b>계속</b> 눌렀죠? 꽃잎이 100장이면…? 😵 <b>다음 →</b>' },
+    loop: { title: '"8번 해 줘!" 꽃 피우기 🔁',
+      talk: '1차시에 배운 <b>반복</b>을 써요! 반복 <b>상자 안</b>에서 내가 만든 명령도 부를 수 있어요.<br><b>t.speed(0)</b> 은 <b>"가장 빠르게!"</b> 라는 뜻이에요. 흐린 글씨 위에 따라 써 보세요.',
+      chips: [['speed(0)', '가장 빠르게'], ['range(8)', '8번'], ['square()', '네모 그려']],
+      sentence: '🗣️ "네모 그리고 45만큼 돌기를 8번 해 줘!"',
+      lines: [{ prep: true }, { type: 't.speed(0)', note: '가장 빠르게!' }, ...SQCARD,
+        { type: 'for i in range(8):', note: '8번 해 줘!' },
+        { box: [G('square()', '네모'), G('t.left(45)', '45만큼 돌기')], label: '🔁 반복 상자 안' }],
+      done: '꽃이 피었어요! 🌸 16줄이 될 뻔한 걸 <b>3줄</b>로 끝냈어요. <b>다음 →</b>' },
+    mine: { title: '내 꽃 돌려 보기 ✏️',
+      talk: '이번엔 <b>반복하는 줄</b>과 <b>도는 줄</b>을 직접 써요. 숫자는 <b>마음대로</b>!<br><span class="small">숫자를 바꿔 여러 번 실행해 보세요. <b>반복 횟수 × 도는 숫자 = 360</b> 이면 딱 한 바퀴예요.</span>',
+      lines: [{ prep: true }, FASTG, ...SQCARD,
+        { write: 'for i in range(@):', note: '몇 번?', placeholder: '✏️ 반복하는 줄을 직접 써 보세요' },
+        { box: [G('square()', '네모'), { write: 't.left(@)', note: '돌기', placeholder: '✏️ 왼쪽으로 도는 줄을 직접 써 보세요' }], label: '🔁 반복 상자 안' }],
+      done: '내 손으로 만든 꽃이에요! 🌼 <b>다음 →</b>' },
+    fewer: fix('꽃이 덜 피었어요', '<b>꽃잎 8장</b>짜리 꽃을 그리려고 했는데 꽃이 덜 피었어요! 😵<br>▶ 실행해서 확인하고, <b>한 군데만</b> 고쳐서 흐린 그림과 똑같이 만들어 보세요.',
+      flower(6, 45), flower(8, 45),
+      '🌸 45씩 돌아요. 45를 <b>몇 번</b> 더해야 한 바퀴 360이 될까요? 지금은 몇 번 반복하고 있죠?'),
+    indent: fix('네모 하나만 보여요', '꽃을 그리려고 했는데 <b>네모 하나</b>만 보여요! 😵 에러는 나지 않아요.<br>▶ 실행해서 확인하고 고쳐 보세요. 힌트: 거북이가 <b>돌기 전에</b> 그린 네모는 모두 어디에 있을까요?',
+      code(FL, SQF, '', 'for i in range(8):', '    square()', 't.left(45)'), flower(8, 45),
+      '📦 <b>t.left(45)</b> 가 반복 <b>상자 안</b>에 있나요? 상자 안의 줄은 앞에 <b>띄어쓰기 4칸</b>이 있어요.'),
+    twelve: Object.assign(fix('꽃잎 12장으로', '이번엔 고장 난 게 아니에요! 꽃잎 8장짜리 꽃이에요. 흐린 그림처럼 <b>꽃잎 12장</b>으로 바꿔 보세요.<br>숫자를 <b>두 군데</b> 바꿔야 해요.',
+      flower(8, 45), flower(12, 30),
+      '🌼 12번 반복해서 딱 한 바퀴를 돌아야 해요. <b>360 ÷ 12 = ?</b>'),
+      { title: '🔧 바꾸기! 꽃잎 12장으로', done: '꽃잎 12장 완성! 🌼 <b>횟수</b>를 바꾸면 <b>도는 숫자</b>도 같이 바꿔야 해요. <b>다음 →</b>' }),
+    color: fix('보라색 꽃이 안 나와요', '<b>보라색 꽃</b>을 그리려고 했는데 <b>까만 꽃</b>이 나왔어요! 😵<br>▶ 실행해서 확인하고, 줄의 <b>순서</b>를 고쳐 보세요.',
+      code(FL, SQF, '', 'for i in range(8):', '    square()', '    t.left(45)', 't.color("purple")'), flower(8, 45, 'purple'),
+      '🖌️ 색연필은 그림을 그리기 <b>전에</b> 골라야 해요. <b>t.color</b> 줄이 어디에 있어야 할까요?'),
+    pick: { kind: 'pick', noPrep: true, title: '🧩 골라서 만들기! 주황 꽃 🧡',
+      talk: '처음부터 끝까지 코드를 <b>골라서</b> 꽃잎 <b>6장</b>짜리 주황 꽃을 만들어요.<br>왼쪽 <b>한글 설명</b>을 읽고 알맞은 코드를 순서대로 눌러 보세요.',
+      steps: [
+        { ko: '① 거북이 상자 열기', code: 'import turtle' },
+        { ko: '② 거북이를 꺼내 t 라고 부르기', code: 't = turtle.Turtle()' },
+        { ko: '③ t 를 거북이 모양으로', code: 't.shape("turtle")' },
+        { ko: '④ 가장 빠르게!', code: 't.speed(0)' },
+        { ko: '⑤ 펜을 주황색으로', code: 't.color("orange")' },
+        { ko: '⑥ "square" 명령 만들기', code: 'def square():' },
+        { ko: '⑦ 4번 해 줘!', code: 'for i in range(4):', indent: 1 },
+        { ko: '⑧ 앞으로 100', code: 't.forward(100)', indent: 2 },
+        { ko: '⑨ 왼쪽으로 돌기 (네모 모서리)', code: 't.left(90)', indent: 2 },
+        { ko: '⑩ 6번 해 줘!', code: 'for i in range(6):' },
+        { ko: '⑪ 네모 명령 실행!', code: 'square()', indent: 1 },
+        { ko: '⑫ 꽃잎 사이만큼 돌기', code: 't.left(60)', indent: 1 },
+      ],
+      bank: ['t.left(60)', 'for i in range(4):', 't.color("orange")', 'def square():', 'square()', 't.speed(0)', 'import turtle', 't.left(90)', 'for i in range(6):', 't.shape("turtle")', 't.forward(100)', 't = turtle.Turtle()', 't.left(45)', 'for i in range(8):'],
+      clue: '🧡 <b>명령 만들기</b>가 먼저, 그다음 <b>반복해서 부르기</b>예요.<br>꽃잎 6장이면 한 번에 <b>360 ÷ 6</b> 만큼 돌아요.',
+      done: '주황 꽃 완성! 🧡 처음부터 끝까지 무슨 일을 하는지 알고 골랐어요. <b>다음 →</b>' },
+    tri: { kind: 'goal', challenge: true, title: '🏆 도전! 세모 꽃 🌺',
+      talk: '이번엔 <b>완전히 빈 화면</b>이에요! 흐린 그림은 <b>세모 12개</b>를 돌려 만든 꽃이에요. 세모 한 변은 <b>100</b>.<br><b>triangle</b> 명령을 직접 만들고, <b>반복</b>해서 불러 보세요. 맨 먼저 <b>거북이부터 데려와야</b> 해요!',
+      start: '', fullAnswer: true,
+      solution: PT + code('t.pensize(3)', 't.speed(0)', 'def triangle():', '    for i in range(3):', '        t.forward(100)', '        t.left(120)', '', 'for i in range(12):', '    triangle()', '    t.left(30)') + '\n',
+      bank: ['def triangle():', 't.forward( )', 'import turtle', 't = turtle.Turtle()', 't.left( )', 'triangle()', 'for i in range( ):', 't.shape("turtle")', 't.speed(0)'],
+      must: [['import turtle', '그림은 똑같아요! 👍 그런데 맨 위에 <b>거북이 상자를 여는 줄</b>이 빠졌어요.'], ['t.shape("turtle")', '그림은 똑같아요! 👍 그런데 화살표가 그리고 있어요. <b>거북이 모양으로 바꾸는 줄</b>을 넣어 보세요.'], ['def ', '그림은 똑같아요! 👍 그런데 이번 도전은 <b>def 로 나만의 명령</b>을 만들어서 그려야 해요.']],
+      clue: '🔺 먼저 <b>세모 명령</b>(3번 반복, 120씩 돌기)을 만들어요. 그다음 <b>세모 → 조금 돌기</b>를 12번!<br>도는 숫자는 <b>360 ÷ 12</b>.',
+      done: '빈 화면에서 스스로 꽃을 피웠어요! 🏆🌺 <b>명령 + 반복</b>, 정말 큰 힘이에요. <b>다음 →</b>' },
+  };
+  delete E[5].review; delete E[5].challenge; delete E[5].insert; delete E[5].clues;
   Object.assign(E[5], {
-    insert: [
-      [6, fix('꽃이 덜 피었어요', '<b>꽃잎 8장</b>짜리 꽃을 그리려고 했는데 꽃이 덜 피었어요! 😵<br><b>한 군데만</b> 고쳐서 흐린 그림과 똑같이 만들어 보세요.',
-        code('t.speed(0)', SQ, '', 'for i in range(6):', '    square()', '    t.left(45)'), code('t.speed(0)', SQ, '', 'for i in range(8):', '    square()', '    t.left(45)'),
-        '🌸 45씩 돌아요. 45를 <b>몇 번</b> 더해야 한 바퀴 360이 될까요? 지금은 몇 번 반복하고 있죠?')],
-    ],
-    challenge: {
-      kind: 'goal', title: '세모로 꽃 피우기 🌺',
-      talk: '<b>triangle</b> 명령은 만들어 뒀어요. 이 세모를 <b>6번</b> 돌려 그려서 흐린 그림 같은 꽃을 피워 보세요.<br>한 번에 얼마씩 돌아야 딱 한 바퀴가 될까요?',
-      start: PT + code('t.speed(0)', '', 'def triangle():', '    for i in range(3):', '        t.forward(100)', '        t.left(120)', '', ''),
-      solution: PT + code('t.speed(0)', 'def triangle():', '    for i in range(3):', '        t.forward(100)', '        t.left(120)', 'for i in range(6):', '    triangle()', '    t.left(60)') + '\n',
-      bank: ['for i in range( ):', 'triangle()', 't.left( )'],
-      clue: '🌺 "세모 그리고 → 조금 돌기"를 6번 반복해요.<br>도는 숫자는 <b>360 ÷ 6</b>!',
-    },
+    showPrep: true,
+    // 원래 미션에서 남긴 것: 0 미리보기, 6 자유 (빈 화면으로 바꿈. 나머지는 모두 새로 짰다)
+    rebuild: b => [b[0], P5.again, P5.twist, P5.four, P5.loop, P5.mine, P5.fewer, P5.indent, P5.twelve, P5.color, P5.pick, P5.tri, Object.assign({}, b[6], { title: '나만의 꽃 만들기 🎨', code: '', placeholder: '여기에 직접 써 보세요!  🐢 거북이 데려오기 3줄부터 시작해요', talk: '이번엔 <b>완전히 빈 화면</b>이에요! 네모, 세모 등 <b>내 명령</b>을 만들고 돌려 가며 <b>나만의 꽃</b>을 피워 보세요.<br>맨 먼저 <b>거북이 데려오기 3줄</b>부터 써요. <b>반복 횟수 × 도는 숫자 = 360</b> 이면 딱 한 바퀴예요. 색깔도 바꿔 보세요!' })],
   });
+})();
+
+// ====================================================================================
+// 6~30차시: 1~5차시와 같은 방식으로 통째로 다시 짰다.
+// 순서: 미리보기 → 따라 쓰기·직접 쓰기 → 고치기·바꾸기 → 골라서 만들기 → 도전 → 자유
+// ====================================================================================
+(function () {
+  const E = window.LESSON_EXTRAS;
+  const PT = 'import turtle\nt = turtle.Turtle()\nt.shape("turtle")\n';
+  const J = (...a) => a.filter(x => x !== null).join('\n');
+  // 바꿔 쓰기: 고장 난 코드를 정답에서 만든다. 못 찾으면 콘솔에 알려 준다.
+  const sub = (s, a, b) => { if (!s.includes(a)) console.error('extras.js: 바꿀 글자를 못 찾았어요 → ' + a); return s.replace(a, b); };
+
+  // 카드: 한 줄에 하나. 'T:' 따라 쓰기, 'W:' 직접 쓰기, 그 밖은 써 있는 줄. '  ## ' 뒤는 설명. 들여쓰기는 상자, { } 는 접기
+  function lines(src) {
+    const root = [], stack = [{ depth: 0, list: root }];
+    let fold = null;
+    src.replace(/^\n+|\s+$/g, '').split('\n').forEach(raw => {
+      if (raw === '{') { fold = []; stack[0].list.push({ fold: fold, title: '이미 만든 코드' }); stack.length = 1; stack.push({ depth: 0, list: fold }); return; }
+      if (raw === '}') { fold = null; stack.length = 1; return; }
+      const sp = raw.match(/^ */)[0].length / 4;
+      let [text, note] = raw.trim().split('  ## ');
+      while (stack.length > 1 && stack[stack.length - 1].depth > sp) stack.pop();
+      let top = stack[stack.length - 1];
+      while (top.depth < sp) { const box = []; top.list.push({ box }); top = { depth: top.depth + 1, list: box }; stack.push(top); }
+      const o = text.startsWith('T:') ? { type: text.slice(2) }
+        : text.startsWith('W:') ? { write: text.slice(2), placeholder: '✏️ 이 줄을 직접 써 보세요' }
+          : { given: text };
+      if (note) o.note = note;
+      top.list.push(o);
+    });
+    return root;
+  }
+  const card = (title, talk, src, done, extra) => Object.assign({ title, talk, lines: [{ prep: true }, ...lines(src)], done: done + ' <b>다음 →</b>' }, extra);
+  const goal = (title, talk, start, solution, clue, done, extra) => Object.assign({ kind: 'goal', title, talk, start: PT + start + '\n', solution: PT + solution + '\n', clue, done: done + ' <b>다음 →</b>' }, extra);
+  const RUN = '<br>▶ 먼저 실행해서 무엇이 잘못됐는지 보고, 흐린 그림과 똑같이 고쳐 보세요.';
+  // 고치기: good 에서 a 를 b 로 망가뜨린 코드를 준다
+  const fix = (title, talk, good, a, b, clue, extra) => goal('🔧 고치기! ' + title, talk + RUN, sub(good, a, b), good, clue, '버그를 찾아 고쳤어요! 🔧', extra);
+  const change = (title, talk, from, to, clue, extra) => goal('🔧 바꾸기! ' + title, talk, from, to, clue, '원하는 대로 바꿨어요! 💪', extra);
+  const boss = (title, talk, start, solution, clue, extra) => goal('🏆 도전! ' + title, talk, start, solution, clue, '스스로 해냈어요! 🏆', Object.assign({ challenge: true }, extra));
+  // 골라서 만들기: rows 는 '코드  ## 한글 설명', 들여쓰기는 그대로. head 는 이미 써 있는 앞부분
+  function pick(title, talk, head, rows, more, clue, extra) {
+    const steps = rows.replace(/^\n+|\s+$/g, '').split('\n').map((r, i) => {
+      const [c, ko] = r.trim().split('  ## ');
+      return { ko: '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'[i] + ' ' + ko, code: c, indent: r.match(/^ */)[0].length / 4 };
+    });
+    const mix = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7);
+    const bank = steps.map(s => s.code).concat(more).sort((x, y) => mix(x) - mix(y));
+    return Object.assign({ kind: 'pick', title: '🧩 골라서 만들기! ' + title, talk, head, steps, bank, clue, done: '한 줄 한 줄 뜻을 알고 골랐어요! 🧩 <b>다음 →</b>' }, extra);
+  }
+  // 미션 목록: 원래 미리보기(첫 미션)와 자유(마지막 미션)는 남긴다
+  // 글씨·점수·게임처럼 작은 차이가 중요한 차시는 점 단위로 엄격하게 비교한다 (strict)
+  const STRICT = [11, 18, 19, 21, 22, 24, 25, 28, 30];
+  // 뱀 차시(25~29)는 안 쓰는 거북이 t 가 가운데에 남지 않게, 거북이 데려오기 3줄을 빼고 import 만 둔다
+  const noT = m => { if (m.kind === 'goal') { m.start = m.start.replace(PT, 'import turtle\n'); m.solution = m.solution.replace(PT, 'import turtle\n'); m.fullAnswer = true; } if (m.kind === 'pick') { m.noPrep = true; m.head = 'import turtle\n' + m.head; } };
+  const set = (n, list) => { if (n >= 25 && n <= 29) list.forEach(noT); if (STRICT.includes(n)) list.forEach(m => { if (m.kind === 'goal') m.strict = true; }); E[n] = { showPrep: true, rebuild: b => [b[0], ...list, b[b.length - 1]] }; };
+
+  // ---------- 6차시: 키보드로 조종하기 ----------
+  {
+    const DIR = (name, deg, step = 50) => J(`def ${name}():`, `    t.setheading(${deg})`, `    t.forward(${step})`);
+    const KEY = (f, k) => `turtle.onkey(${f}, "${k}")`;
+    const UD = J('t.pensize(3)', DIR('go_up', 90), DIR('go_down', 270), DIR('go_right', 0), KEY('go_up', 'Up'), KEY('go_down', 'Down'), KEY('go_right', 'Right'), 'turtle.listen()');
+    const play = { seq: ['Up', 'Right', 'Right', 'Down', 'Right'] };
+    set(6, [
+      card('방향 숫자 🧭', '<b>setheading</b> 은 "이 방향을 봐!" 예요. 0은 오른쪽, 90은 위, 180은 왼쪽, 270은 아래.<br>거북이가 보고 싶은 방향을 직접 써 보세요.',
+        `W:t.setheading(@)  ## 방향 보기\nt.forward(100)  ## 앞으로 100`, '숫자만 바꿔도 가는 방향이 달라져요!'),
+      card('위로 가는 명령 만들기 ⬆️', '키를 눌렀을 때 할 일을 <b>명령</b>으로 만들어요. 명령 이름 줄을 직접 쓰고, 상자 안 두 줄도 직접 써 보세요.',
+        `W:def go_up():  ## "go_up" 명령 만들기\n    W:t.setheading(90)  ## 위를 봐\n    W:t.forward(50)  ## 앞으로 50\nW:go_up()  ## 한 번 불러 보기`, '위로 가는 명령 완성!'),
+      card('키와 명령 연결하기 🔗', '<b>onkey</b> 는 "이 키를 누르면 이 명령을 해!" 라는 뜻이에요. <b>listen</b> 은 "키보드를 듣고 있어!" 예요.<br>따라 쓰고 실행한 뒤, 무대를 한 번 누르고 <b>↑ 키</b>를 눌러 보세요.',
+        `def go_up():\n    t.setheading(90)\n    t.forward(50)\nT:turtle.onkey(go_up, "Up")  ## ↑ 키 → go_up\nT:turtle.listen()  ## 귀 열기`, '내 키보드로 거북이가 움직여요! 🎮'),
+      fix('아래 키가 위로 가요', '↓ 키를 눌렀는데 거북이가 <b>위로</b> 가요! 😵', UD, DIR('go_down', 270), DIR('go_down', 90), '🧭 아래쪽을 보는 숫자는 몇이죠? <b>go_down</b> 명령 안을 보세요.', { play }),
+      fix('키가 안 먹어요', '키를 눌러도 거북이가 <b>꼼짝도 안 해요!</b> 😵 에러도 없어요.', UD, '\nturtle.listen()', '', '👂 거북이가 키보드를 <b>듣고</b> 있나요? 맨 아래에 필요한 한 줄이 있었죠.', { play }),
+      fix('키가 바뀌었어요', '↑ 와 → 를 누르면 <b>서로 반대로</b> 움직여요! 😵', UD, J(KEY('go_up', 'Up'), KEY('go_down', 'Down'), KEY('go_right', 'Right')), J(KEY('go_right', 'Up'), KEY('go_down', 'Down'), KEY('go_up', 'Right')), '🔗 onkey 줄에서 <b>명령 이름</b>과 <b>키 이름</b>의 짝을 하나씩 확인해 보세요.', { play }),
+      change('위로는 성큼성큼', '고장은 아니에요! <b>↑ 키</b>를 누를 때만 <b>100</b>씩 가게 바꿔 보세요.', UD, sub(UD, DIR('go_up', 90), DIR('go_up', 90, 100)), '📏 얼마나 가는지는 명령 <b>안</b>의 forward 숫자가 정해요. 어느 명령일까요?', { play }),
+      pick('← 키 달기', '위로 가는 키는 이미 있어요. <b>← 키</b>를 누르면 왼쪽으로 가게 만들어 보세요.', J(DIR('go_up', 90), KEY('go_up', 'Up')), `
+def go_left():  ## "go_left" 명령 만들기
+    t.setheading(180)  ## 왼쪽을 봐
+    t.forward(50)  ## 앞으로 50
+turtle.onkey(go_left, "Left")  ## ← 키를 누르면 go_left
+turtle.listen()  ## 귀 열기`, ['t.setheading(0)', 'turtle.onkey(go_left, "Up")'], '🧭 왼쪽은 180이에요. 명령을 <b>먼저 만들고</b> 키에 연결해요.'),
+      boss('← 키를 스스로 달기 ⬅️', '↑ ↓ → 키는 있어요. <b>← 키</b>만 빠졌어요. 다른 명령을 보고 <b>go_left</b> 를 만들어 연결해 보세요.', UD,
+        sub(UD, KEY('go_up', 'Up'), J(DIR('go_left', 180), KEY('go_left', 'Left'), KEY('go_up', 'Up'))), '① def 로 go_left 만들기 → ② onkey 로 "Left" 에 연결하기. <b>listen 줄 위</b>에 써 보세요.', { play: { seq: ['Up', 'Left', 'Left', 'Down', 'Left'] } }),
+    ]);
+  }
+
+  // ---------- 7차시: 키보드 그림판 ----------
+  {
+    const DIR = (name, deg) => J(`def ${name}():`, `    t.setheading(${deg})`, `    t.forward(60)`);
+    const ACT = (name, line) => J(`def ${name}():`, `    ${line}`);
+    const KEY = (f, k) => `turtle.onkey(${f}, "${k}")`;
+    const GOOD = J('t.pensize(4)', DIR('go_up', 90), DIR('go_right', 0), DIR('go_down', 270), ACT('pen_up', 't.penup()'), ACT('pen_down', 't.pendown()'), ACT('color_red', 't.color("red")'),
+      KEY('go_up', 'Up'), KEY('go_right', 'Right'), KEY('go_down', 'Down'), KEY('pen_up', 'u'), KEY('pen_down', 'd'), KEY('color_red', 'r'), 'turtle.listen()');
+    const play = { seq: ['Up', 'u', 'Right', 'd', 'Down', 'r', 'Right', 'Up'] };
+    const BASE7 = J(DIR('go_up', 90), DIR('go_right', 0), KEY('go_up', 'Up'), KEY('go_right', 'Right'), 'turtle.listen()');
+    const ERASE = J('t.pensize(4)', DIR('go_up', 90), DIR('go_right', 0), ACT('erase', 't.clear()'), KEY('go_up', 'Up'), KEY('go_right', 'Right'), KEY('erase', 'c'), 'turtle.listen()');
+    set(7, [
+      card('펜 들기 키 ⬆️', '<b>u</b> 키를 누르면 펜을 들게 해 봐요. 명령 만들기와 키 연결을 직접 써 보세요.',
+        `W:def pen_up():  ## 명령 만들기\n    W:t.penup()  ## 펜 들기\nW:turtle.onkey(pen_up, "u")  ## u 키에 연결\nturtle.listen()`, 'u 키로 펜을 들 수 있어요!'),
+      card('지우개 키 🧽', '<b>clear</b> 는 "그린 것을 모두 지워!" 예요. 새 단어니까 따라 써 보세요.',
+        `t.circle(60)\ndef erase():\n    T:t.clear()  ## 모두 지우기\nturtle.onkey(erase, "c")\nturtle.listen()`, '실행하고 무대를 누른 뒤 c 를 눌러 보세요!'),
+      fix('펜이 안 내려와요', '<b>d</b> 키로 펜을 내렸는데 선이 안 그려져요! 😵', GOOD, ACT('pen_down', 't.pendown()'), ACT('pen_down', 't.penup()'), '🖊️ <b>pen_down</b> 명령 안에서 실제로 무엇을 하고 있나요?', { play }),
+      fix('빨간색 키가 안 돼요', '<b>r</b> 키를 눌러도 색이 안 바뀌어요! 😵', GOOD, KEY('color_red', 'r'), KEY('color_red', 'R'), '⌨️ 키 이름은 <b>큰 글자와 작은 글자</b>가 달라요.', { play }),
+      fix('지우개가 안 지워져요', '<b>c</b> 키를 눌렀는데 그림이 그대로예요! 😵', ERASE, ACT('erase', 't.clear()'), ACT('erase', 't.penup()'), '🧽 모두 지우는 단어는 <b>clear</b> 였어요. erase 명령 안을 보세요.', { play: { seq: ['Up', 'Right', 'c', 'Up', 'Right'] } }),
+      change('빨강을 파랑으로', '이번엔 <b>r</b> 대신 <b>b</b> 키를 누르면 <b>파란색</b>이 되게 바꿔 보세요. 세 군데를 바꿔요(이름·색·키).', GOOD,
+        sub(sub(GOOD, ACT('color_red', 't.color("red")'), ACT('color_blue', 't.color("blue")')), KEY('color_red', 'r'), KEY('color_blue', 'b')), '🎨 명령 안의 색, 명령 이름, onkey 의 이름과 키를 모두 맞춰야 해요.', { play: { seq: ['Up', 'b', 'Right', 'Down', 'Right'] } }),
+      pick('초록색 키', '<b>g</b> 키를 누르면 초록색이 되게 만들어 보세요.', BASE7, `
+def color_green():  ## 초록색 명령 만들기
+    t.color("green")  ## 펜을 초록색으로
+turtle.onkey(color_green, "g")  ## g 키에 연결`, ['t.color("red")', 'turtle.onkey(color_green, "c")'], '명령을 만들고 → 키에 연결해요.'),
+      boss('펜 들기·내리기 달기 ✏️', '<b>u</b> 키는 펜 들기, <b>d</b> 키는 펜 내리기! 두 명령을 만들고 연결해 보세요.', sub(BASE7, '\nturtle.listen()', '\n\n\nturtle.listen()'),
+        sub(BASE7, 'turtle.listen()', J(ACT('pen_up', 't.penup()'), ACT('pen_down', 't.pendown()'), KEY('pen_up', 'u'), KEY('pen_down', 'd'), 'turtle.listen()')), '명령 2개(pen_up, pen_down)와 onkey 2줄이 필요해요.', { play: { seq: ['Up', 'u', 'Right', 'd', 'Up', 'Right'] } }),
+    ]);
+  }
+
+  // ---------- 8차시: 랜덤 도장 찍기 ----------
+  {
+    const P = { play: {} };
+    const LOOP = (n, x = 250, y = 150) => J('import random', 't.speed(0)', 't.penup()', `for i in range(${n}):`, `    x = random.randint(-${x}, ${x})`, `    y = random.randint(-${y}, ${y})`, '    t.goto(x, y)', '    t.stamp()');
+    const THREE = J('t.penup()', 't.goto(-150, 0)', 't.stamp()', 't.goto(0, 100)', 't.stamp()', 't.goto(150, 0)', 't.stamp()');
+    set(8, [
+      card('그곳으로 가! 📍', '<b>goto(가로, 세로)</b> 는 "그 자리로 가!" 예요. 가운데가 (0, 0), 오른쪽·위가 + 예요.',
+        `t.penup()\nT:t.goto(100, 50)  ## 오른쪽 100, 위 50`, '선 없이 그 자리로 갔어요!'),
+      card('도장 찍기 🐾', '<b>stamp</b> 는 거북이 모양 도장을 찍어요. 도장 2개를 직접 써서 찍어 보세요.',
+        `t.penup()\nW:t.goto(-100, 0)  ## 왼쪽으로\nW:t.stamp()  ## 도장!\nW:t.goto(100, 0)  ## 오른쪽으로\nW:t.stamp()  ## 도장!`, '도장 2개 콩콩! 🐾'),
+      card('주사위 굴리기 🎲', '<b>random.randint(1, 6)</b> 은 1부터 6 사이 숫자를 아무거나 골라요. 여러 번 실행해 보세요!',
+        `T:import random\nt.penup()\nT:x = random.randint(-200, 200)  ## 아무 숫자를 x 상자에\nt.goto(x, 0)\nt.stamp()`, '실행할 때마다 자리가 달라져요!'),
+      fix('도장이 하나 빠졌어요', '도장 <b>3개</b>를 찍으려고 했는데 가운데 것이 없어요! 😵', THREE, 't.goto(0, 100)\nt.stamp()', 't.goto(0, 100)', '🐾 자리로 간 다음에는 무엇을 해야 하죠? 세 자리를 하나씩 확인해 보세요.'),
+      fix('줄이 생겨 버렸어요', '도장만 찍으려고 했는데 <b>선이 마구</b> 그려져요! 😵', LOOP(15), '\nt.penup()', '', '✏️ 움직이기 전에 펜을 어떻게 해야 할까요?', P),
+      fix('도장이 하나뿐이에요', '도장 <b>15개</b>를 찍으려고 했는데 하나만 보여요! 😵', LOOP(15), '    t.stamp()', 't.stamp()', '📦 stamp 가 반복 <b>상자 안</b>에 있나요? 띄어쓰기 4칸!', P),
+      change('가로로 긴 별밭', '도장이 <b>30개</b>가 되게, 그리고 세로는 <b>-30 부터 30</b> 사이에만 찍히게 바꿔 보세요.', LOOP(15), LOOP(30, 250, 30), '🔁 몇 번 = range 숫자, 세로 = <b>y</b> 를 고르는 randint 숫자.', P),
+      pick('랜덤 도장 8개', '아무 데나 도장 <b>8개</b>를 찍는 코드를 골라 만들어 보세요.', null, `
+import random  ## 랜덤 상자 열기
+t.penup()  ## 펜 들기
+for i in range(8):  ## 8번 해 줘
+    x = random.randint(-250, 250)  ## 가로 자리 고르기
+    y = random.randint(-150, 150)  ## 세로 자리 고르기
+    t.goto(x, y)  ## 그 자리로 가기
+    t.stamp()  ## 도장 찍기`, ['t.pendown()', 'for i in range(15):'], '자리를 <b>먼저 고르고</b> → 가서 → 찍어요.', P),
+      boss('파란 도장 20개 💙', '<b>파란색</b> 거북이 도장 <b>20개</b>를 아무 데나 찍어 보세요. 가로 -250~250, 세로 -150~150이에요.<br>x 를 먼저 고르고 y 를 고르세요.', J('import random', ''),
+        sub(LOOP(20), 't.speed(0)', J('t.speed(0)', 't.color("blue")')), '펜 색 → 펜 들기 → 20번 반복 상자 안에서 x, y 고르기 → goto → stamp', { play: {}, must: [['randint', '그림은 같아요! 👍 그런데 이번엔 <b>random.randint</b> 로 자리를 골라야 해요.']] }),
+    ]);
+  }
+
+  // ---------- 9차시: 마우스 마법 지팡이 ----------
+  {
+    const MAGIC = (...body) => J('def magic(x, y):', ...body.map(b => '    ' + b));
+    const GOOD = J('t.penup()', 't.color("purple")', MAGIC('t.goto(x, y)', 't.stamp()'), 'turtle.onscreenclick(magic)');
+    const play = { seq: [[-150, 60], [0, -60], [150, 60]] };
+    set(9, [
+      card('클릭하면 거기로! 🖱️', '<b>onscreenclick</b> 은 "화면을 누르면 이걸 해!" 예요. 따라 쓰고 실행한 뒤 무대를 눌러 보세요.',
+        `T:turtle.onscreenclick(t.goto)  ## 누른 곳으로 가기`, '누르는 곳마다 거북이가 따라와요!'),
+      card('나만의 마법 만들기 🪄', '누른 곳의 자리가 <b>x, y</b> 에 담겨서 들어와요. 그 자리로 가서 도장 찍는 마법을 직접 써 보세요.',
+        `t.penup()\nW:def magic(x, y):  ## 마법 명령 만들기\n    W:t.goto(x, y)  ## 누른 자리로\n    W:t.stamp()  ## 도장!\nW:turtle.onscreenclick(magic)  ## 클릭에 연결`, '내 마법 지팡이 완성! 🪄'),
+      fix('도장이 안 찍혀요', '누를 때마다 도장이 찍혀야 하는데 <b>아무것도 안 남아요!</b> 😵', GOOD, MAGIC('t.goto(x, y)', 't.stamp()'), MAGIC('t.goto(x, y)'), '🐾 magic 명령 안에 도장 찍는 줄이 있나요?', { play }),
+      fix('선이 따라다녀요', '도장만 찍고 싶은데 <b>선</b>까지 그려져요! 😵', GOOD, 't.penup()\n', '', '✏️ 움직이기 전에 펜을 들어야 해요.', { play }),
+      fix('한 박자 늦어요', '누른 곳이 아니라 <b>그 전 자리</b>에 도장이 찍혀요! 😵', GOOD, MAGIC('t.goto(x, y)', 't.stamp()'), MAGIC('t.stamp()', 't.goto(x, y)'), '🔀 먼저 <b>가고</b> 나서 찍어야 해요. 상자 안 두 줄의 순서를 보세요.', { play }),
+      change('선 긋는 지팡이', '이번엔 <b>빨간색 선</b>이 누른 곳을 따라 그려지게 바꿔 보세요. 도장은 그대로 찍어요.', GOOD, sub(sub(GOOD, 't.penup()\n', ''), '"purple"', '"red"'), '선을 긋고 싶으면 펜을 들면 안 되겠죠? 색 이름도 바꿔요.', { play }),
+      pick('초록 도장 지팡이', '누른 곳에 <b>초록색</b> 도장을 찍는 지팡이를 만들어 보세요.', null, `
+t.penup()  ## 펜 들기
+t.color("green")  ## 초록색
+def magic(x, y):  ## 마법 명령 만들기
+    t.goto(x, y)  ## 누른 자리로
+    t.stamp()  ## 도장 찍기
+turtle.onscreenclick(magic)  ## 클릭에 연결`, ['t.pendown()', 'turtle.onkey(magic, "m")'], '명령을 만들고 → 클릭에 연결해요.', { play }),
+      boss('동그라미 마법 ⭕', '누른 곳마다 <b>반지름 30</b> 동그라미가 그려지게 해 보세요. 옮겨 갈 때는 선이 생기면 안 돼요!', J('def magic(x, y):', '    ', 'turtle.onscreenclick(magic)'),
+        J(MAGIC('t.penup()', 't.goto(x, y)', 't.pendown()', 't.circle(30)'), 'turtle.onscreenclick(magic)'), '상자 안 순서: <b>펜 들기 → 가기 → 펜 내리기 → 동그라미</b>', { play }),
+    ]);
+  }
+
+  // ---------- 10차시: 몇 각형을 그릴까? ----------
+  {
+    const ASK = 'n = int(turtle.textinput("질문", "몇 각형을 그릴까?"))';
+    const BODY = J('for i in range(n):', '    t.forward(80)', '    t.left(360 / n)');
+    const GOOD = J('t.pensize(3)', 't.color("purple")', ASK, BODY);
+    const P = { play: { ans: '6' } };
+    const N = n => J('t.pensize(3)', 't.color("purple")', `n = ${n}`, BODY);
+    set(10, [
+      card('상자에 숫자 넣기 📦', '<b>n = 5</b> 는 "n 이라는 상자에 5를 넣어" 예요. 아래 반복은 상자 속 숫자를 꺼내 써요. 숫자는 마음대로!',
+        `W:n = @  ## 몇 각형?\nfor i in range(n):\n    t.forward(80)\n    t.left(360 / n)  ## 360을 n으로 나눠 돌기`, '숫자 하나로 도형이 정해져요!'),
+      card('반복을 직접 쓰기 ✏️', '상자 <b>n</b> 을 쓰는 반복 두 줄을 직접 써 보세요. <b>/</b> 는 나누기예요.',
+        `n = 6\nW:for i in range(n):  ## n번 해 줘\n    t.forward(80)\n    W:t.left(360 / n)  ## 한 바퀴를 n으로 나누기`, '6각형 완성!'),
+      card('거북이가 물어보게 하기 💬', '<b>textinput</b> 은 질문 창을 띄워요. 대답은 글자라서 <b>int( )</b> 로 숫자로 바꿔요.',
+        `T:n = int(turtle.textinput("질문", "몇 각형을 그릴까?"))\nfor i in range(n):\n    t.forward(80)\n    t.left(360 / n)`, '대답한 대로 그려 줘요!'),
+      fix('상자를 무시해요', '8각형을 그리려고 <b>n = 8</b> 이라고 했는데 모양이 덜 닫혔어요! 😵', N(8), 'range(n)', 'range(5)', '🔁 몇 번 반복할지도 상자 <b>n</b> 을 써야 해요.'),
+      fix('도는 각도가 이상해요', '5각형을 그리려고 했는데 이상한 모양이에요! 😵', N(5), '360 / n', '360 / 4', '↩️ 도는 숫자도 n 에 따라 달라져야 해요.'),
+      fix('질문에 답하면 에러', '질문에 6이라고 답했더니 <b>빨간 에러</b>가 나요! 😵', GOOD, ASK, 'n = turtle.textinput("질문", "몇 각형을 그릴까?")', '🔢 대답은 <b>글자</b>예요. 숫자로 바꾸는 <b>int( )</b> 가 필요해요.', P),
+      change('10각형 주황색', '흐린 그림은 <b>10각형</b>이고 <b>주황색</b>, 한 변은 <b>50</b>이에요. 바꿔 보세요.', N(6), J('t.pensize(3)', 't.color("orange")', 'n = 10', sub(BODY, 'forward(80)', 'forward(50)')), '숫자 2개와 색 1개를 바꿔요.'),
+      pick('묻고 그리기', '질문하고 그 도형을 그리는 코드를 골라 만들어 보세요.', null, `
+${ASK}  ## 몇 각형인지 물어 숫자 상자에 넣기
+for i in range(n):  ## n번 해 줘
+    t.forward(80)  ## 앞으로 80
+    t.left(360 / n)  ## 한 바퀴를 n으로 나눠 돌기`, ['t.left(90)', 'for i in range(4):'], '먼저 묻고, 그다음 반복해요.', P),
+      boss('색칠한 도형 🎨', '질문해서 받은 <b>n</b> 각형을 <b>금색(gold)</b> 으로 <b>색칠</b>해 보세요. 한 변은 80.', J('', ''),
+        J('t.color("gold")', ASK, 't.begin_fill()', BODY, 't.end_fill()'), '색 → 묻기 → 색칠 시작 → 반복 → 색칠 끝', P),
+    ]);
+  }
+
+  // ---------- 11차시: 커지는 달팽이 ----------
+  {
+    const SP = (start, n, step, turn = 90, op = '+') => J('t.speed(0)', 't.color("blue")', `size = ${start}`, `for i in range(${n}):`, '    t.forward(size)', `    t.left(${turn})`, `    size = size ${op} ${step}`);
+    set(11, [
+      card('상자 숫자만큼 걷기 📦', '숫자 대신 <b>상자 이름</b>을 쓰면 상자 속 숫자만큼 걸어요.', `size = 80\nW:t.forward(size)  ## size 만큼 앞으로`, '상자 숫자만큼 걸었어요!'),
+      card('상자 숫자 키우기 ✨', '<b>size = size + 20</b> 은 "지금 숫자에 20을 더해서 다시 넣어" 예요.', `size = 50\nt.forward(size)\nt.left(90)\nT:size = size + 20  ## 20 더 크게\nt.forward(size)\nt.left(90)\nW:size = size + 20  ## 한 번 더 키우기\nt.forward(size)`, '갈수록 길어져요!'),
+      fix('안 커져요', '달팽이가 점점 커져야 하는데 <b>네모만</b> 그려요! 😵', SP(5, 30, 6), '    size = size + 6', '', '📦 반복할 때마다 상자 숫자를 키우는 줄이 필요해요.'),
+      fix('커지는 줄이 밖에 있어요', '커지는 줄은 있는데 <b>네모만</b> 나와요! 😵', SP(5, 30, 6), '    size = size + 6', 'size = size + 6', '📦 그 줄이 반복 <b>상자 안</b>에 있나요?'),
+      change('촘촘한 달팽이', '더 <b>촘촘하게</b>! 한 번에 <b>3</b>씩 커지고 <b>60번</b> 도는 달팽이로 바꿔 보세요.', SP(5, 30, 6), SP(5, 60, 3), '숫자 두 군데예요: 몇 번, 얼마씩.'),
+      change('작아지는 달팽이', '이번엔 <b>200</b>에서 시작해 <b>6씩 작아지게</b> 바꿔 보세요. 30번 그대로.', SP(5, 30, 6), SP(200, 30, 6, 90, '-'), '시작 숫자를 바꾸고, 더하기를 <b>빼기</b>로!'),
+      change('세모 달팽이', '도는 각도를 바꿔 <b>세모 달팽이</b>를 만들어 보세요.', SP(5, 30, 6), SP(5, 30, 6, 120), '세모를 그릴 때 도는 숫자는?'),
+      pick('커지는 달팽이', '달팽이를 처음부터 골라 만들어 보세요. 5에서 시작해 5씩, 30번이에요.', null, `
+t.speed(0)  ## 가장 빠르게
+size = 5  ## 상자에 5 넣기
+for i in range(30):  ## 30번 해 줘
+    t.forward(size)  ## size 만큼 앞으로
+    t.left(90)  ## 왼쪽으로 돌기
+    size = size + 5  ## 상자 숫자 키우기`, ['size = size - 5', 't.forward(5)'], '상자를 <b>먼저</b> 만들고 반복 안에서 키워요.'),
+      boss('별 달팽이 ⭐', '<b>빨간색</b>으로, <b>144</b>도씩 돌며, <b>10</b>에서 시작해 <b>5씩</b> 커지게 <b>40번</b> 그려 보세요.', J('t.speed(0)', ''),
+        J('t.speed(0)', 't.color("red")', 'size = 10', 'for i in range(40):', '    t.forward(size)', '    t.left(144)', '    size = size + 5'), '색 → 상자 → 반복(앞으로, 돌기, 키우기)'),
+    ]);
+  }
+
+  // ---------- 12차시: 색깔 기차 ----------
+  {
+    const COLS = '["red", "orange", "gold", "green", "blue", "purple"]';
+    const DOT = c => J(`    t.color(${c})`, '    t.begin_fill()', '    t.circle(28)', '    t.end_fill()', '    t.penup()', '    t.forward(80)', '    t.pendown()');
+    const TRAIN = (list, n, c = 'colors[i]') => J('t.speed(0)', 't.penup()', 't.goto(-240, 0)', 't.pendown()', `colors = ${list}`, `for i in range(${n}):`, DOT(c));
+    const GOOD = TRAIN(COLS, 6);
+    set(12, [
+      card('색깔 기차 만들기 🚂', '<b>colors = [ ... ]</b> 는 색깔 여러 개를 한 줄로 세운 <b>기차</b>예요. 대괄호와 따옴표를 잘 보고 따라 쓰세요.', `T:colors = ["red", "green", "blue"]\nprint(colors)`, '기차 한 대에 색 3개를 태웠어요!'),
+      card('칸 번호로 꺼내기 1️⃣', '칸 번호는 <b>0부터</b>! <b>colors[0]</b> 은 첫 번째 칸이에요. 두 번째 칸의 색으로 동그라미를 칠해 보세요.', `colors = ["red", "green", "blue"]\nW:t.color(colors[1])  ## 두 번째 칸 색\nt.begin_fill()\nt.circle(60)\nt.end_fill()`, '두 번째 칸은 1번이에요!'),
+      fix('없는 칸을 꺼내요', '파란색(세 번째 칸)으로 칠하려는데 <b>에러</b>가 나요! 😵', J('colors = ["red", "green", "blue"]', 't.color(colors[2])', 't.begin_fill()', 't.circle(60)', 't.end_fill()'), 'colors[2]', 'colors[3]', '🔢 0, 1, 2 … 세 번째 칸은 몇 번일까요?'),
+      fix('모두 빨간색이에요', '무지개 기차인데 <b>빨간 동그라미만</b> 나와요! 😵', GOOD, 'colors[i]', 'colors[0]', '🎫 반복할 때마다 번호가 바뀌어야 해요. 번호표 <b>i</b>!'),
+      fix('기차가 짧아요', '색이 6개인데 동그라미가 <b>덜</b> 나와요! 😵', GOOD, 'range(6)', 'range(4)', '🔁 색깔 수만큼 반복해야 해요.'),
+      change('신호등 기차', '<b>빨강, 금색, 초록</b> 3칸 기차로 바꿔 보세요.', GOOD, TRAIN('["red", "gold", "green"]', 3), '기차 안의 색과 반복 횟수를 함께 바꿔요.'),
+      pick('색깔 기차', '파랑·보라·분홍 기차를 골라 만들어 보세요.', J('t.speed(0)'), `
+colors = ["blue", "purple", "pink"]  ## 색깔 기차 만들기
+for i in range(3):  ## 3번 해 줘
+    t.color(colors[i])  ## i번 칸 색 꺼내기
+    t.begin_fill()  ## 색칠 시작
+    t.circle(28)  ## 동그라미
+    t.end_fill()  ## 색칠 끝
+    t.penup()  ## 펜 들기
+    t.forward(80)  ## 옆 자리로
+    t.pendown()  ## 펜 내리기`, ['t.color(colors[0])', 'colors = "blue"'], '기차를 먼저 만들고, i 로 하나씩 꺼내요.'),
+      boss('색깔 막대 🌈', '<b>빨강, 주황, 금색, 초록</b> 순서로 <b>길이 100</b> 선을 위로 쌓아 보세요. 선 사이는 <b>30</b>, 굵기 <b>10</b>.<br>왼쪽에서 오른쪽으로 긋고 펜을 든 채 다음 줄로 가요.', J('t.pensize(10)', ''),
+        J('t.pensize(10)', 'colors = ["red", "orange", "gold", "green"]', 'for i in range(4):', '    t.color(colors[i])', '    t.forward(100)', '    t.penup()', '    t.goto(0, 30 * i + 30)', '    t.pendown()'), '반복 안: 색 → 앞으로 100 → 펜 들기 → goto(0, 30, 60, 90 …) → 펜 내리기<br>세로 자리는 <b>30 * i + 30</b>'),
+    ]);
+  }
+
+  // ---------- 13차시: 돌고 도는 색깔 ----------
+  {
+    const RB = (list, m, n = 8) => J('t.speed(0)', 't.penup()', 't.goto(-240, 0)', 't.pendown()', `colors = ${list}`, `for i in range(${n}):`, `    t.color(colors[i % ${m}])`, '    t.begin_fill()', '    t.circle(20)', '    t.end_fill()', '    t.penup()', '    t.forward(55)', '    t.pendown()');
+    const L3 = '["red", "gold", "blue"]', L2 = '["red", "blue"]', L4 = '["red", "gold", "blue", "green"]';
+    set(13, [
+      card('나머지 맛보기 🍬', '<b>7 % 3</b> 은 "7개를 3개씩 나누고 <b>남는 것</b>" 이에요. 결과는 아래 말풍선에 나와요.', `T:print(7 % 3)  ## 남는 것은?`, '7 을 3개씩 묶으면 1개가 남아요!'),
+      card('0 1 2 0 1 2 🔄', '번호를 3으로 나눈 나머지는 <b>0, 1, 2</b> 가 계속 돌아요. 직접 써서 확인해 보세요.', `for i in range(9):\n    W:print(i % 3)  ## 나머지 말하기`, '0 1 2 가 세 번 돌았어요!'),
+      card('색깔 기차와 합치기 🚂', '색이 3개뿐이어도 <b>i % 3</b> 을 쓰면 계속 돌려 쓸 수 있어요.', `colors = ["red", "gold", "blue"]\nfor i in range(6):\n    W:t.color(colors[i % 3])  ## 돌아가며 색 꺼내기\n    t.circle(20)\n    t.penup()\n    t.forward(55)\n    t.pendown()`, '색이 돌고 돌아요!'),
+      fix('에러가 나요', '동그라미 8개를 3가지 색으로 그리려는데 <b>에러</b>가 나요! 😵', RB(L3, 3), 'colors[i % 3]', 'colors[i]', '🚂 칸은 0, 1, 2 뿐이에요. 번호가 <b>돌아오게</b> 만들어야 해요.'),
+      fix('한 색이 안 나와요', '파란색이 <b>한 번도</b> 안 나와요! 😵', RB(L3, 3), 'i % 3', 'i % 2', '색이 3개면 몇으로 나눈 나머지를 써야 할까요?'),
+      change('2색 줄무늬', '<b>빨강, 파랑</b> 두 색이 번갈아 나오게 바꿔 보세요.', RB(L3, 3), RB(L2, 2), '기차 안의 색과, % 뒤 숫자를 함께 바꿔요.'),
+      change('4색 10개', '<b>초록</b>을 기차 끝에 태워 4색으로 만들고, <b>동그라미 9개</b>를 그려 보세요.', RB(L3, 3), RB(L4, 4, 9), '세 군데: 기차, % 숫자, range 숫자'),
+      pick('돌아가는 색', '2가지 색이 번갈아 나오는 동그라미 6개를 골라 만들어 보세요.', 't.speed(0)', `
+colors = ["green", "purple"]  ## 색 2개 기차
+for i in range(6):  ## 6번 해 줘
+    t.color(colors[i % 2])  ## 번갈아 색 꺼내기
+    t.circle(20)  ## 동그라미
+    t.penup()  ## 펜 들기
+    t.forward(55)  ## 옆으로
+    t.pendown()  ## 펜 내리기`, ['t.color(colors[i % 3])', 't.color(colors[i])'], '색이 2개면 2로 나눈 나머지!'),
+      boss('색깔 네모 꽃 🌸', '<b>빨강·금색·파랑</b>이 돌아가며 나오는 네모 <b>12개</b> 꽃! 네모 한 변 80, 30도씩 돌아요.', J('t.speed(0)', 'colors = ["red", "gold", "blue"]', ''),
+        J('t.speed(0)', 'colors = ["red", "gold", "blue"]', 'for i in range(12):', '    t.color(colors[i % 3])', '    for j in range(4):', '        t.forward(80)', '        t.left(90)', '    t.left(30)'), '바깥 반복 12번: 색 고르기 → 네모 그리기(반복 4번) → 30 돌기'),
+    ]);
+  }
+
+  // ---------- 14차시: 반복 안의 반복 ----------
+  {
+    const FL = (n, a, c = 'green') => J('t.speed(0)', `t.color("${c}")`, `for i in range(${n}):`, '    for j in range(2):', '        t.circle(100, 90)', '        t.left(90)', `    t.left(${a})`);
+    set(14, [
+      card('동그라미 조각 🍕', '<b>circle(100, 90)</b> 은 동그라미를 <b>90도만큼만</b> 그려요.', `t.speed(0)\nW:t.circle(100, 90)  ## 동그라미 조각`, '둥근 선 한 조각!'),
+      card('잎사귀 만들기 🍃', '조각 2개를 마주 붙이면 잎사귀! 반복 상자를 직접 써 보세요.', `t.speed(0)\nt.color("green")\nW:for j in range(2):  ## 2번 해 줘\n    W:t.circle(100, 90)  ## 조각\n    W:t.left(90)  ## 돌기`, '잎사귀 완성! 🍃'),
+      fix('잎이 반쪽이에요', '잎사귀 4장인데 <b>반쪽</b>만 그려져요! 😵', FL(4, 90), 'range(2)', 'range(1)', '🍃 잎사귀 한 장은 조각 <b>몇 개</b>였죠?'),
+      fix('잎이 겹쳐요', '잎 4장을 그렸는데 <b>2장처럼</b> 겹쳐 보여요! 😵', FL(4, 90), '\n    t.left(90)', '\n    t.left(180)', '🔄 4장이 한 바퀴에 고르게 놓이려면 한 장마다 <b>360 ÷ 4</b> 만큼 돌아요. 마지막 줄을 보세요.'),
+      change('잎사귀 8장', '<b>분홍색</b> 잎 <b>8장</b>으로 바꿔 보세요.', FL(4, 90), FL(8, 45, 'pink'), '360 ÷ 8 = ? 바깥 반복 횟수와 마지막 도는 숫자를 바꿔요.'),
+      change('잎사귀 6장', '<b>주황색</b> 잎 <b>6장</b>으로 바꿔 보세요.', FL(4, 90), FL(6, 60, 'orange'), '360 ÷ 6 = ?'),
+      pick('네 잎 클로버', '바깥 반복과 안쪽 반복을 골라 만들어 보세요.', J('t.speed(0)', 't.color("green")'), `
+for i in range(4):  ## 잎 4장
+    for j in range(2):  ## 잎 한 장 = 조각 2개
+        t.circle(100, 90)  ## 조각
+        t.left(90)  ## 끝에서 돌기
+    t.left(90)  ## 다음 잎 자리로 돌기`, ['for j in range(4):', 't.left(45)'], '안쪽 상자는 <b>잎 한 장</b>, 바깥 상자는 <b>몇 장</b>.'),
+      boss('색칠한 꽃 🌸', '<b>빨간색</b>으로 <b>색칠한</b> 잎 <b>6장</b> 꽃을 만들어 보세요. 잎은 circle(100, 90) 2조각이에요.', J('t.speed(0)', ''),
+        J('t.speed(0)', 't.color("red")', 'for i in range(6):', '    t.begin_fill()', '    for j in range(2):', '        t.circle(100, 90)', '        t.left(90)', '    t.end_fill()', '    t.left(60)'), '바깥 상자 안: 색칠 시작 → 잎 한 장(반복 2번) → 색칠 끝 → 60 돌기'),
+    ]);
+  }
+
+  // ---------- 15차시: 벽에 닿으면 돌아오기 ----------
+  {
+    const WALL = x => J('t.speed(0)', 'w = turtle.Turtle()', 'w.hideturtle()', 'w.color("red")', 'w.pensize(4)', 'w.penup()', `w.goto(${x}, -100)`, 'w.pendown()', `w.goto(${x}, 100)`);
+    const GO = (x, extra = []) => J(WALL(x), 't.color("blue")', 't.pensize(3)', 'for i in range(40):', '    t.forward(10)', `    if t.xcor() > ${x}:`, '        t.right(160)', ...extra);
+    set(15, [
+      card('내 가로 위치 📍', '<b>xcor()</b> 는 "지금 가로 위치가 얼마야?" 예요. 숫자가 말풍선에 나와요.', `t.forward(100)\nW:print(t.xcor())  ## 가로 위치 말하기`, '100만큼 갔으니 100!'),
+      card('만약에 말하기 🤔', '<b>if</b> 는 "만약에". 조건이 맞을 때만 상자 안을 해요. <b>&gt;</b> 는 "보다 크면".', `t.forward(150)\nT:if t.xcor() > 120:  ## 만약 120보다 오른쪽이면\n    W:print("벽이다!")`, '150 은 120 보다 크니까 말했어요!'),
+      fix('벽을 뚫고 가요', '거북이가 벽을 만나도 <b>그냥 지나가요!</b> 😵', GO(120), 't.xcor() > 120:', 't.xcor() > 500:', '🧱 벽의 가로 위치는 몇일까요? if 줄의 숫자를 보세요.'),
+      fix('부호가 거꾸로', '시작하자마자 <b>제자리에서 빙빙</b> 돌아요! 😵', GO(120), 't.xcor() > 120:', 't.xcor() < 120:', '<b>&gt;</b> 는 크면, <b>&lt;</b> 는 작으면이에요.'),
+      fix('돌아서 걷지 않아요', '벽에 닿으면 빙글빙글 도는데 <b>에러</b>가 나요! 😵', GO(120), '    if t.xcor() > 120:\n        t.right(160)', '    if t.xcor() > 120\n        t.right(160)', '✏️ if 줄 끝에 무엇이 필요했죠?'),
+      change('벽을 가까이', '벽을 <b>60</b> 자리로 옮기고, if 도 그 벽에 맞게 바꿔 보세요.', GO(120), GO(60), '벽을 그리는 goto 2줄과 if 줄의 숫자를 함께 바꿔요.'),
+      pick('벽에서 돌아오기', '벽은 이미 있어요. 벽에 닿으면 돌아오는 코드를 골라 보세요.', J(WALL(120), 't.color("blue")'), `
+for i in range(40):  ## 40번 해 줘
+    t.forward(10)  ## 조금 앞으로
+    if t.xcor() > 120:  ## 만약 벽을 넘었으면
+        t.right(180)  ## 뒤로 돌기`, ['if t.xcor() < 120:', 't.right(90)'], '한 걸음 갈 때마다 벽을 확인해요.'),
+      boss('닿으면 도장 쾅 💥', '벽(120)을 만들어 뒀어요. 40번 걸으며 벽을 넘으면 <b>도장을 찍고</b> 뒤로 도는 코드를 써 보세요. (10씩 걸어요)', J(WALL(120), ''),
+        J(WALL(120), 'for i in range(40):', '    t.forward(10)', '    if t.xcor() > 120:', '        t.stamp()', '        t.right(180)'), '반복 → 앞으로 10 → if → (상자 안) 도장, 뒤로 돌기'),
+    ]);
+  }
+
+  // ---------- 16차시: 사방 벽에 튕기기 ----------
+  {
+    const BOXW = (x, y) => J('t.speed(0)', 'w = turtle.Turtle()', 'w.hideturtle()', 'w.color("red")', 'w.pensize(4)', 'w.penup()', `w.goto(-${x}, -${y})`, 'w.pendown()', 'for side in range(2):', `    w.forward(${x * 2})`, '    w.left(90)', `    w.forward(${y * 2})`, '    w.left(90)');
+    const RULE = (x, y) => J(`    if t.xcor() > ${x}:`, '        t.setheading(180 - t.heading())', `    elif t.xcor() < -${x}:`, '        t.setheading(180 - t.heading())', `    elif t.ycor() > ${y}:`, '        t.setheading(-t.heading())', `    elif t.ycor() < -${y}:`, '        t.setheading(-t.heading())');
+    const BALL = (x, y, a = 40) => J(BOXW(x, y), 't.color("blue")', `t.setheading(${a})`, 'for i in range(100):', '    t.forward(10)', RULE(x, y));
+    const G = BALL(150, 90);
+    set(16, [
+      card('내 세로 위치 ↕️', '<b>ycor()</b> 는 세로 위치예요. 위로 갈수록 커져요.', `t.left(90)\nt.forward(100)\nW:print(t.ycor())  ## 세로 위치 말하기`, '위로 100 갔으니 100!'),
+      card('아니면 만약에 🔀', '<b>elif</b> 는 "그게 아니고 만약에". 왼쪽 벽을 지키는 두 줄을 직접 써 보세요.', `t.left(180)\nt.forward(200)\nif t.xcor() > 150:\n    print("오른쪽 벽!")\nW:elif t.xcor() < -150:  ## 왼쪽 벽을 넘었으면\n    W:print("왼쪽 벽!")`, '왼쪽 벽도 알아채요!'),
+      fix('왼쪽 벽을 뚫어요', '공이 <b>왼쪽 벽</b>을 뚫고 나가요! 😵', G, 't.xcor() < -150:', 't.xcor() < -950:', '왼쪽 벽의 가로 위치는 몇이죠? 오른쪽 150 의 반대!'),
+      fix('위에서 이상하게 튕겨요', '위쪽 벽에 닿으면 <b>이상하게</b> 튕겨요! 😵', G, '    elif t.ycor() > 90:\n        t.setheading(-t.heading())', '    elif t.ycor() > 90:\n        t.setheading(180 - t.heading())', '🏀 왼쪽·오른쪽 벽은 <b>180 - 방향</b>, 위·아래 벽은 <b>-방향</b> 이에요.'),
+      fix('아래로 빠져요', '공이 <b>아래쪽</b>으로 빠져나가요! 😵', G, J('    elif t.ycor() < -90:', '        t.setheading(-t.heading())'), '', '네 벽 중 어느 벽 검사가 빠졌나요? 위 검사를 보고 아래 검사를 써 보세요.'),
+      change('좁은 상자', '상자를 <b>가로 -100~100</b>, <b>세로 -60~60</b> 으로 줄여 보세요. 벽 그리기와 검사 숫자를 모두 바꿔요.', G, BALL(100, 60), '벽: goto(-100, -60), forward(200), forward(120). 검사: 100, -100, 60, -60'),
+      change('다른 방향으로 출발', '공이 <b>65도</b> 방향으로 출발하게 바꿔 보세요.', G, BALL(150, 90, 65), '처음 방향을 정하는 setheading 을 찾아요.'),
+      pick('네 벽 지키기', '벽과 공은 준비됐어요. 튕기는 규칙을 골라 보세요.', J(BOXW(150, 90), 't.setheading(40)'), `
+for i in range(100):  ## 100번 해 줘
+    t.forward(10)  ## 조금 앞으로
+    if t.xcor() > 150:  ## 오른쪽 벽
+        t.setheading(180 - t.heading())  ## 좌우로 튕기기
+    elif t.xcor() < -150:  ## 왼쪽 벽
+        t.setheading(180 - t.heading())  ## 좌우로 튕기기
+    elif t.ycor() > 90:  ## 위쪽 벽
+        t.setheading(-t.heading())  ## 위아래로 튕기기
+    elif t.ycor() < -90:  ## 아래쪽 벽
+        t.setheading(-t.heading())  ## 위아래로 튕기기`, ['t.right(180)', 'elif t.ycor() > -90:'], '좌우 벽은 xcor, 위아래 벽은 ycor!'),
+      boss('두 벽만 먼저 🧱', '상자 안에서 공이 튕기게 <b>if / elif 규칙 4개</b>를 직접 써 보세요. 상자는 가로 ±150, 세로 ±90.', J(BOXW(150, 90), 't.color("blue")', 't.setheading(40)', 'for i in range(100):', '    t.forward(10)', ''), G,
+        '좌우: <b>t.setheading(180 - t.heading())</b><br>위아래: <b>t.setheading(-t.heading())</b>'),
+    ]);
+  }
+
+  // ---------- 17차시: 재료를 넣는 명령 ----------
+  {
+    const STAR = J('def star(size):', '    for i in range(5):', '        t.forward(size)', '        t.left(144)');
+    const MV = x => J('t.penup()', `t.goto(${x}, 0)`, 't.pendown()');
+    const THREE = (a, b, c) => J('t.speed(0)', 't.pensize(3)', 't.color("gold")', STAR, MV(-200), `star(${a})`, MV(-60), `star(${b})`, MV(100), `star(${c})`);
+    const G = THREE(50, 80, 110);
+    set(17, [
+      card('별 명령 불러 보기 ⭐', '괄호 안에 넣는 것이 <b>재료</b>예요. 별 크기를 재료로 넣어 불러 보세요.', `def star(size):\n    for i in range(5):\n        t.forward(size)\n        t.left(144)\nW:star(@)  ## 크기를 넣어 부르기`, '재료에 따라 크기가 달라져요!'),
+      card('재료 받는 명령 만들기 🥣', '<b>def star(size):</b> 는 "size 라는 재료를 받는 star 명령" 이에요. 이번엔 만드는 줄부터 써요.', `W:def star(size):  ## 재료를 받는 명령\n    for i in range(5):\n        W:t.forward(size)  ## 재료만큼 앞으로\n        t.left(144)\nstar(60)\nstar(120)`, '명령 하나로 큰 별, 작은 별!'),
+      fix('별 크기가 똑같아요', '크기가 다른 별 3개인데 <b>모두 똑같아요!</b> 😵', G, '        t.forward(size)', '        t.forward(80)', '명령 안에서 재료 <b>size</b> 를 써야 해요.'),
+      fix('재료를 안 넣었어요', '가운데 별에서 <b>에러</b>가 나요! 😵', G, 'star(80)', 'star()', '이 명령은 재료가 꼭 필요해요.'),
+      fix('재료 이름이 달라요', '별이 하나도 안 그려지고 <b>에러</b>가 나요! 😵', G, 'def star(size):', 'def star(big):', '괄호 안의 재료 이름과 상자 안에서 쓰는 이름이 같아야 해요.'),
+      change('점점 작아지는 별', '별 크기가 <b>110, 80, 50</b> 순서가 되게 바꿔 보세요.', G, THREE(110, 80, 50), '부르는 줄의 숫자만 바꿔요.'),
+      pick('재료 받는 네모', '크기를 재료로 받는 <b>square</b> 명령을 만들어 2개를 그려 보세요.', null, `
+def square(size):  ## 재료 size 를 받는 명령
+    for i in range(4):  ## 4번 해 줘
+        t.forward(size)  ## size 만큼 앞으로
+        t.left(90)  ## 돌기
+square(50)  ## 작은 네모
+square(100)  ## 큰 네모`, ['t.forward(100)', 'def square():'], '만드는 줄에 재료 이름, 부르는 줄에 숫자!'),
+      boss('세모 삼 형제 🔺', '<b>triangle(size)</b> 명령을 만들어 <b>40, 80, 120</b> 세모를 같은 자리에서 그려 보세요.', J('t.pensize(3)', ''),
+        J('t.pensize(3)', 'def triangle(size):', '    for i in range(3):', '        t.forward(size)', '        t.left(120)', 'triangle(40)', 'triangle(80)', 'triangle(120)'), 'def triangle(size): → 3번 반복 → 3번 부르기', { must: [['def ', '그림은 같아요! 👍 이번엔 <b>def</b> 로 재료 받는 명령을 만들어 보세요.']] }),
+    ]);
+  }
+
+  // ---------- 18차시: 화면에 글씨 쓰기 ----------
+  {
+    const W = (x, y, text, size, color = 'black', opt = 'align="center", ') => J('t.penup()', `t.goto(${x}, ${y})`, `t.color("${color}")`, `t.write("${text}", ${opt}font=("Arial", ${size}, "bold"))`);
+    const G = J('t.hideturtle()', W(0, 60, 'MY GAME', 40, 'blue'), W(0, -40, 'START', 24, 'red'));
+    set(18, [
+      card('글씨 쓰기 ✍️', '<b>write</b> 는 거북이 자리에 글씨를 써요. 따옴표 안은 마음대로!', `W:t.write("Hello!")  ## 글씨 쓰기`, '화면에 글씨가 나왔어요!'),
+      card('크고 굵게 🔠', '<b>font=("Arial", 크기, "bold")</b> 로 글씨 모양을 정해요.', `t.penup()\nt.goto(-100, 0)\nT:t.write("BIG!", font=("Arial", 40, "bold"))`, '큼직한 글씨!'),
+      fix('두 글씨가 겹쳤어요', '제목과 START 가 <b>한 자리에 겹쳤어요!</b> 😵', G, 't.goto(0, -40)', 't.goto(0, 60)', '📍 두 번째 글씨의 <b>세로 위치</b>를 바꿔야 해요. 제목보다 아래!'),
+      fix('제목이 작아요', '제목이 <b>너무 작아요!</b> 😵', G, '"Arial", 40', '"Arial", 16', '글씨 크기 숫자는 font 안에 있어요.'),
+      fix('가운데가 아니에요', 'START 가 <b>오른쪽으로 치우쳤어요!</b> 😵', G, 't.write("START", align="center", ', 't.write("START", ', '🎯 가운데 맞추기는 <b>align="center"</b>'),
+      change('게임 끝 화면', '제목을 <b>GAME OVER</b> (빨간색), 아래를 <b>RETRY</b> (파란색) 로 바꿔 보세요.', G, J('t.hideturtle()', W(0, 60, 'GAME OVER', 40, 'red'), W(0, -40, 'RETRY', 24, 'blue')), '글씨 2개와 색 2개를 바꿔요.'),
+      pick('가운데 글씨', '초록색 큰 글씨 <b>WIN</b> 을 가운데에 써 보세요.', null, `
+t.hideturtle()  ## 거북이 숨기기
+t.color("green")  ## 초록색
+t.write("WIN", align="center", font=("Arial", 60, "bold"))  ## 크게 가운데 쓰기`, ['t.write("WIN")', 't.color("red")'], '색을 먼저 정하고 써요.'),
+      boss('순위표 🥇', '<b>1st</b>(금색 gold), <b>2nd</b>(회색 gray), <b>3rd</b>(갈색 brown)을 위에서 아래로 써 보세요.<br>세로 60, 0, -60 / 크기 30 / 가운데 / bold', J('t.hideturtle()', ''),
+        J('t.hideturtle()', W(0, 60, '1st', 30, 'gold'), W(0, 0, '2nd', 30, 'gray'), W(0, -60, '3rd', 30, 'brown')), '한 글씨마다: 펜 들기 → goto(0, 세로) → 색 → write'),
+    ]);
+  }
+
+  // ---------- 19차시: 점수판 만들기 ----------
+  {
+    const WR = 't.write(f"Score: {score}", align="center", font=("Arial", 36, "bold"))';
+    const LOOP = (n, add) => J('t.hideturtle()', 't.penup()', 't.color("darkgreen")', 'score = 0', `for i in range(${n}):`, `    score = score + ${add}`, '    t.clear()', '    ' + WR);
+    const G = LOOP(3, 10);
+    set(19, [
+      card('상자 속 점수를 글씨로 🔗', '글씨 앞에 <b>f</b> 를 붙이면 <b>{score}</b> 자리에 상자 속 숫자가 들어가요.', `score = 10\nT:t.write(f"Score: {score}")`, 'Score: 10!'),
+      card('점수 올리기 ⬆️', '점수를 올리고, 지우고, 다시 써요. 세 줄을 직접 써 보세요.', `score = 10\nt.write(f"Score: {score}", font=("Arial", 24, "bold"))\nW:score = score + 5  ## 5점 올리기\nW:t.clear()  ## 지우기\nt.write(f"Score: {score}", font=("Arial", 24, "bold"))`, '15점으로 바뀌었어요!'),
+      fix('{score} 라고 나와요', '점수 숫자 대신 <b>{score}</b> 글자가 그대로 나와요! 😵', G, 'f"Score', '"Score', '글씨 따옴표 앞에 붙이는 글자 하나!'),
+      fix('글씨가 겹쳐요', '숫자가 <b>겹쳐서 뭉개져요!</b> 😵', G, '    t.clear()\n', '', '새로 쓰기 전에 옛 글씨를 지워야 해요.'),
+      fix('점수가 조금만 올라요', '30점이 되어야 하는데 <b>10점</b>에서 멈춰요! 😵', G, 'score = score + 10', 'score = 10', '지금 점수에 <b>더해야</b> 해요. score = score + …'),
+      change('100점 만들기', '<b>5번</b> 동안 <b>20점씩</b> 올라 100점이 되게 바꿔 보세요.', G, LOOP(5, 20), '숫자 두 군데!'),
+      pick('점수판', '점수 50점을 쓰는 점수판을 골라 만들어 보세요.', null, `
+t.hideturtle()  ## 거북이 숨기기
+score = 0  ## 점수 상자 만들기
+score = score + 50  ## 50점 올리기
+t.write(f"Score: {score}", font=("Arial", 36, "bold"))  ## 점수 쓰기`, ['t.write("Score: {score}", font=("Arial", 36, "bold"))', 'score = score + 5'], '상자를 만들고 → 올리고 → 써요.'),
+      boss('왼쪽 위 점수판 📍', '점수판을 <b>(-150, 100)</b> 에 두고, <b>0</b>점에서 <b>25</b>점씩 <b>4번</b> 올려 마지막 점수만 보이게 하세요. (Arial 36 bold)', J('t.hideturtle()', 't.penup()', ''),
+        J('t.hideturtle()', 't.penup()', 't.goto(-150, 100)', 'score = 0', 'for i in range(4):', '    score = score + 25', '    t.clear()', '    t.write(f"Score: {score}", font=("Arial", 36, "bold"))'), 'goto → score = 0 → 반복(올리기, 지우기, 쓰기)'),
+    ]);
+  }
+
+  // ---------- 게임 차시에서 함께 쓰는 코드 ----------
+  const MOVE = J('def go_up():', '    t.setheading(90)', '    t.forward(20)', 'def go_down():', '    t.setheading(270)', '    t.forward(20)', 'def go_left():', '    t.setheading(180)', '    t.forward(20)', 'def go_right():', '    t.setheading(0)', '    t.forward(20)');
+  const KEYS = J('turtle.onkey(go_up, "Up")', 'turtle.onkey(go_down, "Down")', 'turtle.onkey(go_left, "Left")', 'turtle.onkey(go_right, "Right")', 'turtle.listen()');
+  const MOVEC = MOVE.replace(/t\.forward\(20\)/g, 't.forward(20)\n    check()');
+
+  // ---------- 20차시: 거북이 달리기 경주 ----------
+  {
+    const P = { play: {} };
+    const R = (name, color, y) => J(`${name} = turtle.Turtle()`, `${name}.shape("turtle")`, `${name}.color("${color}")`, `${name}.penup()`, `${name}.goto(-150, ${y})`, `${name}.pendown()`);
+    const LINE = x => J('w = turtle.Turtle()', 'w.hideturtle()', 'w.speed(0)', 'w.color("red")', 'w.pensize(4)', 'w.penup()', `w.goto(${x}, -90)`, 'w.pendown()', `w.goto(${x}, 90)`);
+    const RUN3 = J('for i in range(30):', '    t.forward(random.randint(1, 12))', '    t2.forward(random.randint(1, 12))', '    t3.forward(random.randint(1, 12))');
+    const G = J('import random', 't.penup()', 't.goto(-150, 50)', 't.pendown()', 't.color("red")', R('t2', 'blue', 0), R('t3', 'green', -50), LINE(150), RUN3);
+    set(20, [
+      card('두 번째 거북이 🐢🐢', '거북이를 하나 더 만들 수 있어요. 이름은 <b>t2</b>! 만드는 줄과 자리 옮기는 줄을 직접 써 보세요.', `W:t2 = turtle.Turtle()  ## 새 거북이\nW:t2.shape("turtle")  ## 거북이 모양\nt2.color("blue")\nt2.penup()\nW:t2.goto(0, -40)  ## 자리 옮기기`, '거북이가 두 마리!'),
+      card('주사위 굴려 달리기 🎲', '<b>random.randint</b> 만큼 달려요. t2 의 줄을 직접 써 보세요.', `import random\nt2 = turtle.Turtle()\nt2.shape("turtle")\nt2.color("blue")\nt2.penup()\nt2.goto(0, -40)\nt.forward(random.randint(1, 100))\nW:t2.forward(random.randint(1, 100))  ## t2 도 달리기`, '누가 더 멀리 갔을까요?'),
+      fix('초록 선수가 안 뛰어요', '초록 거북이만 <b>출발선에 그대로</b> 있어요! 😵', G, '    t3.forward(random.randint(1, 12))', '    t2.forward(random.randint(1, 12))', '반복 안의 세 줄은 누구를 달리게 하나요?', P),
+      fix('출발선이 겹쳐요', '파랑과 초록이 <b>같은 줄</b>에서 출발해요! 😵', G, 't3.goto(-150, -50)', 't3.goto(-150, 0)', '초록 선수의 세로 자리는 <b>-50</b> 이에요.', P),
+      fix('한 번만 뛰어요', '모두 <b>한 걸음</b>만 가고 끝나요! 😵', G, 'range(30)', 'range(1)', '🔁 30번 달려야 해요.', P),
+      change('더 긴 경주', '결승선을 <b>200</b> 자리로 옮기고 <b>45번</b> 달리게 바꿔 보세요.', G, sub(sub(G, LINE(150), LINE(200)), 'range(30)', 'range(45)'), '결승선 goto 2줄과 range 숫자', P),
+      pick('두 거북이 경주', '달리기 부분을 골라 만들어 보세요.', J('import random', 't.color("red")', R('t2', 'blue', -40)), `
+for i in range(20):  ## 20번 해 줘
+    t.forward(random.randint(1, 12))  ## 빨강 달리기
+    t2.forward(random.randint(1, 12))  ## 파랑 달리기`, ['t.forward(12)', 'for i in range(2):'], '둘 다 반복 상자 안에서 주사위만큼!', P),
+      boss('네 번째 선수 🐢', '<b>주황(orange)</b> 선수 <b>t4</b> 를 세로 <b>-100</b> 에 세우고 함께 달리게 해 보세요. 반복 안에서는 <b>초록 다음</b>에 달려요.', G,
+        sub(sub(G, LINE(150), J(R('t4', 'orange', -100), LINE(150))), '    t3.forward(random.randint(1, 12))', '    t3.forward(random.randint(1, 12))\n    t4.forward(random.randint(1, 12))'), 't3 를 만드는 6줄을 보고 t4 를 만들고, 반복 상자에 한 줄 더!', P),
+    ]);
+  }
+
+  // ---------- 21차시: 코인 먹기 ----------
+  {
+    const COIN = (name, x, y) => J(`${name} = turtle.Turtle()`, `${name}.shape("circle")`, `${name}.color("gold")`, `${name}.penup()`, `${name}.goto(${x}, ${y})`);
+    const CHECK = J('def check():', '    if t.distance(coin) < 20:', '        coin.hideturtle()');
+    const G = J('t.penup()', 't.color("blue")', COIN('coin', 100, 0), CHECK, MOVEC, KEYS);
+    const P = { play: { seq: ['Right', 'Right', 'Right', 'Right', 'Right', 'Up', 'Up'], stamp: true } };
+    set(21, [
+      card('코인 만들기 🪙', '코인도 거북이예요! 모양만 <b>circle</b> 로. 직접 써 보세요.', `t.penup()\nW:coin = turtle.Turtle()  ## 코인 만들기\nW:coin.shape("circle")  ## 동그란 모양\ncoin.color("gold")\ncoin.penup()\nW:coin.goto(@, 0)  ## 자리 옮기기`, '코인이 생겼어요! 🪙'),
+      card('거리 재서 먹기 📏', '<b>distance</b> 는 둘 사이 거리예요. 가까우면 코인을 숨겨요.', `t.penup()\ncoin = turtle.Turtle()\ncoin.shape("circle")\ncoin.color("gold")\ncoin.penup()\ncoin.goto(100, 0)\nt.forward(95)\nT:if t.distance(coin) < 20:  ## 가까우면\n    W:coin.hideturtle()  ## 코인 숨기기`, '냠! 코인을 먹었어요.'),
+      fix('코인이 안 사라져요', '코인 위에 올라가도 <b>그대로</b> 있어요! 😵', G, 'distance(coin) < 20', 'distance(coin) < 0', '거리가 <b>몇보다 작으면</b> 먹은 걸로 할까요? 0보다 작은 거리는 없어요.', P),
+      fix('오른쪽으로 먹으면 안 돼요', '오른쪽 키로 다가가면 코인이 <b>안 먹혀요!</b> 😵', G, J('def go_right():', '    t.setheading(0)', '    t.forward(20)', '    check()'), J('def go_right():', '    t.setheading(0)', '    t.forward(20)'), '다른 방향 명령과 비교해 보세요. 움직인 뒤에 무엇을 해야 하죠?', P),
+      fix('거북이가 사라져요', '코인을 먹었더니 <b>거북이가</b> 사라져요! 😵', G, '        coin.hideturtle()', '        t.hideturtle()', '누구를 숨겨야 할까요?', P),
+      change('코인을 위로', '코인을 <b>(0, 80)</b> 으로 옮겨 보세요. 거북이는 위로 걸어가 먹을 거예요.', G, sub(G, 'coin.goto(100, 0)', 'coin.goto(0, 80)'), '코인의 goto 숫자를 바꿔요.', { play: { seq: ['Up', 'Up', 'Up', 'Up', 'Right', 'Right'], stamp: true } }),
+      pick('먹기 검사 만들기', '거북이와 코인은 있어요. <b>check</b> 명령을 골라 만들어 보세요.', J('t.penup()', COIN('coin', 100, 0)), `
+def check():  ## 검사하는 명령
+    if t.distance(coin) < 20:  ## 코인이 가까우면
+        coin.hideturtle()  ## 코인 숨기기
+t.forward(90)  ## 코인 쪽으로 가기
+check()  ## 검사하기`, ['t.hideturtle()', 'if t.distance(coin) > 20:'], '명령을 먼저 만들고, 움직인 뒤에 불러요.', { play: { stamp: true } }),
+      boss('코인 두 개 🪙🪙', '두 번째 코인 <b>coin2</b> 를 <b>(100, 60)</b> 에 만들고, check 에서 coin2 도 먹을 수 있게 해 보세요.', G,
+        sub(sub(G, CHECK, J(COIN('coin2', 100, 60), CHECK, '    if t.distance(coin2) < 20:', '        coin2.hideturtle()')), 'gold', 'gold'), 'coin 만드는 5줄을 보고 coin2 를 만들고, check 안에 if 를 하나 더!', { play: { seq: ['Right', 'Right', 'Right', 'Right', 'Right', 'Up', 'Up'], stamp: true }, must: [['distance(coin2)', '코인 2개가 잘 놓였어요! 이제 <b>check</b> 안에서 <b>coin2</b> 와의 거리도 재 보세요.']] }),
+    ]);
+  }
+
+  // ---------- 22차시: 코인 먹고 점수 올리기 ----------
+  {
+    const COIN = J('coin = turtle.Turtle()', 'coin.shape("circle")', 'coin.color("gold")', 'coin.penup()', 'coin.goto(60, 0)');
+    const BOARD = J('board = turtle.Turtle()', 'board.hideturtle()', 'board.penup()', 'board.goto(-140, 105)', 'board.write("Score: 0", font=("Arial", 18, "bold"))', 'score = 0');
+    const ADD = J('def add():', '    global score', '    score = score + 1', '    board.clear()', '    board.write(f"Score: {score}", font=("Arial", 18, "bold"))');
+    const MC = J('def move_coin():', '    x = random.randint(-6, 6) * 20', '    y = random.randint(-4, 4) * 20', '    coin.goto(x, y)');
+    const CHECK = J('def check():', '    if t.distance(coin) < 20:', '        add()', '        move_coin()');
+    const G = J('import random', 't.penup()', 't.color("blue")', COIN, BOARD, ADD, MC, CHECK, MOVEC, KEYS);
+    const P = { play: { seq: ['Right', 'Right', 'Right', 'Up'], stamp: true } };
+    set(22, [
+      card('명령 안에서 점수 올리기 🌐', '명령 밖의 상자를 바꾸려면 <b>global</b> 이라고 알려 줘야 해요.', `score = 0\ndef add():\n    W:global score  ## 밖의 score 를 쓸게\n    W:score = score + 1  ## 1점 올리기\nadd()\nadd()\nprint(score)`, '2점!'),
+      card('코인 도망가기 💨', '먹은 코인은 아무 데나 옮겨요. 세로 자리 줄을 직접 써 보세요.', `import random\nt.penup()\n{\n${COIN}\n}\ndef move_coin():\n    x = random.randint(-6, 6) * 20\n    W:y = random.randint(-4, 4) * 20  ## 세로 자리\n    W:coin.goto(x, y)  ## 옮기기\nmove_coin()`, '코인이 도망갔어요!'),
+      fix('먹으면 에러가 나요', '코인을 먹는 순간 <b>에러</b>가 나요! 😵', G, '    global score\n', '', '명령 안에서 밖의 score 를 바꾸려면?', P),
+      fix('코인이 안 도망가요', '점수는 오르는데 코인이 <b>제자리</b>에 있어요! 😵', G, '        add()\n        move_coin()', '        add()', '코인을 옮기는 명령을 <b>불러야</b> 해요.', P),
+      fix('점수가 안 올라요', '코인은 도망가는데 점수는 <b>0</b> 그대로예요! 😵', G, '        add()\n        move_coin()', '        move_coin()', '점수를 올리는 명령은 언제 불러야 할까요?', P),
+      fix('점수판이 겹쳐요', '점수 숫자가 <b>겹쳐서</b> 보여요! 😵', G, '    board.clear()\n', '', '새 점수를 쓰기 전에 지워요.', P),
+      change('10점짜리 코인', '코인 하나에 <b>10점</b>씩 오르게 바꿔 보세요.', G, sub(G, 'score = score + 1', 'score = score + 10'), 'add 명령 안의 숫자', Object.assign({ must: [['score + 10', '10씩 더하는 줄로 바꿔 보세요.']] }, P)),
+      boss('먹었을 때 할 일 채우기 🪙', '<b>check</b> 명령이 비어 있어요. 코인이 <b>20</b>보다 가까우면 <b>점수를 올리고 코인을 옮기게</b> 만들어 보세요.', sub(G, CHECK, J('def check():', '    ')), G, 'if 거리 → add() → move_coin()', P),
+    ]);
+  }
+
+  // ---------- 23차시: 나를 쫓아오는 좀비 ----------
+  {
+    const EN = (name, x, y, c = 'green') => J(`${name} = turtle.Turtle()`, `${name}.shape("turtle")`, `${name}.color("${c}")`, `${name}.penup()`, `${name}.goto(${x}, ${y})`, `${name}.pendown()`);
+    const CH = (sp = 10) => J('def chase():', '    enemy.setheading(enemy.towards(t))', `    enemy.forward(${sp})`, '    turtle.ontimer(chase, 100)');
+    const G = J('t.penup()', 't.color("blue")', EN('enemy', 140, 80), CH(), MOVE, KEYS, 'chase()');
+    const P = { play: { seq: [4, 'Down', 'Down', 'Down', 4, 'Left', 'Left', 4], stamp: true } };
+    set(23, [
+      card('쳐다보기 👀', '<b>towards(t)</b> 는 "t 가 있는 방향" 이에요. 좀비가 나를 보게 해 보세요.', `t.penup()\n{\n${EN('enemy', 100, 60)}\n}\nW:enemy.setheading(enemy.towards(t))  ## 나를 쳐다봐\nW:enemy.forward(@)  ## 다가오기`, '좀비가 다가와요! 🧟'),
+      card('계속 쫓아오기 ⏱️', '<b>ontimer(chase, 100)</b> 은 "0.1초 뒤에 chase 를 또 해!" 예요.', `t.penup()\n{\n${EN('enemy', 100, 60)}\n}\ndef chase():\n    enemy.setheading(enemy.towards(t))\n    enemy.forward(5)\n    T:turtle.ontimer(chase, 100)  ## 0.1초 뒤에 또\nW:chase()  ## 시작!`, '끝까지 쫓아와요!'),
+      fix('한 번만 다가와요', '좀비가 <b>한 걸음</b> 오고 멈춰요! 😵', G, '    turtle.ontimer(chase, 100)', '', '자기 자신을 <b>또 부르는</b> 타이머 줄이 필요해요.', P),
+      fix('엉뚱한 데를 봐요', '좀비가 나를 <b>안 쳐다보고</b> 곧장 가요! 😵', G, '    enemy.setheading(enemy.towards(t))\n', '', '가기 전에 방향을 정해야 해요. <b>towards</b>', P),
+      fix('내가 도망 못 가요', '방향키를 눌러도 <b>내 거북이</b>가 안 움직여요! 😵', G, '\nturtle.listen()', '', '👂 키보드를 듣고 있나요?', P),
+      change('빠른 좀비 ⚡', '좀비가 한 번에 <b>20</b>씩 오게 바꿔 보세요.', G, sub(G, 'enemy.forward(10)', 'enemy.forward(20)'), 'chase 명령 안의 숫자', P),
+      pick('쫓아오기 만들기', '<b>chase</b> 명령을 골라 만들어 보세요.', J('t.penup()', EN('enemy', 140, 80)), `
+def chase():  ## 쫓아오는 명령
+    enemy.setheading(enemy.towards(t))  ## 나를 보기
+    enemy.forward(10)  ## 다가오기
+    turtle.ontimer(chase, 100)  ## 잠시 뒤 또 하기
+chase()  ## 시작`, ['turtle.ontimer(go, 100)', 't.forward(10)'], '보고 → 가고 → 또 예약!', { play: { seq: [8], stamp: true } }),
+      boss('좀비 두 마리 🧟🧟', '보라(purple) 좀비 <b>enemy2</b> 를 <b>(-140, -80)</b> 에 만들고, chase 안에서 enemy2 도 <b>10</b>씩 쫓아오게 해 보세요.', G,
+        sub(sub(G, CH(), J(EN('enemy2', -140, -80, 'purple'), CH())), '    enemy.forward(10)', J('    enemy.forward(10)', '    enemy2.setheading(enemy2.towards(t))', '    enemy2.forward(10)')), 'enemy 만드는 줄을 보고 enemy2 를 만들고, chase 안에 두 줄 더!', P),
+    ]);
+  }
+
+  // ---------- 24차시: 잡히면 게임 오버 ----------
+  {
+    const EN = J('enemy = turtle.Turtle()', 'enemy.shape("turtle")', 'enemy.color("green")', 'enemy.penup()', 'enemy.goto(100, 60)', 'enemy.pendown()');
+    const BOARD = J('board = turtle.Turtle()', 'board.hideturtle()', 'board.penup()', 'board.goto(-140, 105)', 'score = 0');
+    const CH = J('def chase():', '    global score', '    if enemy.distance(t) < 20:', '        t.write("GAME OVER", align="center", font=("Arial", 28, "bold"))', '    else:', '        score = score + 1', '        board.clear()', '        board.write(f"Score: {score}", font=("Arial", 18, "bold"))', '        enemy.setheading(enemy.towards(t))', '        enemy.forward(10)', '        turtle.ontimer(chase, 100)');
+    const G = J('t.penup()', 't.color("blue")', EN, BOARD, CH, MOVE, KEYS, 'chase()');
+    const P = { play: { seq: [5, 'Left', 'Left', 20], stamp: true } };
+    set(24, [
+      card('잡혔는지 확인하기 🤔', '좀비와 나의 거리가 가까우면 "잡혔다!" 직접 써 보세요.', `t.penup()\n{\n${EN}\n}\nenemy.goto(15, 0)\nW:if enemy.distance(t) < 20:  ## 가까우면\n    W:print("잡혔다!")`, '잡혔어요! 😱'),
+      card('아니면 (else) 🙅', '<b>else:</b> 는 "그렇지 않으면" 이에요.', `score = 5\nif score > 10:\n    print("큰 점수")\nT:else:\n    W:print("작은 점수")`, '5는 10보다 크지 않으니 "작은 점수"!'),
+      fix('시작하자마자 게임 오버', '시작하자마자 <b>GAME OVER</b> 가 나와요! 😵', G, 'distance(t) < 20', 'distance(t) > 20', '<b>&lt;</b> 와 <b>&gt;</b> 를 확인해 보세요. 잡힌 것은 거리가 <b>작을 때</b>!', P),
+      fix('좀비가 한 번만 와요', '좀비가 <b>한 걸음</b>만 오고 멈춰요! 😵', G, '        turtle.ontimer(chase, 100)', '', '안 잡혔으면 <b>또</b> 쫓아오게 예약해야 해요.', P),
+      fix('에러가 나요', '실행하면 <b>에러</b>가 나요! 😵', G, '    global score\n', '', '명령 안에서 밖의 score 를 바꿔요.', P),
+      change('더 넓게 잡는 좀비', '거리가 <b>40</b>보다 가까우면 잡히게 바꿔 보세요.', G, sub(G, 'distance(t) < 20', 'distance(t) < 40'), 'if 줄의 숫자', P),
+      pick('잡히면 끝', '<b>chase</b> 명령의 갈림길을 골라 만들어 보세요.', J('t.penup()', EN), `
+def chase():  ## 쫓아오는 명령
+    if enemy.distance(t) < 20:  ## 잡혔으면
+        t.write("GAME OVER", align="center", font=("Arial", 28, "bold"))  ## 끝 글씨
+    else:  ## 안 잡혔으면
+        enemy.setheading(enemy.towards(t))  ## 나를 보기
+        enemy.forward(10)  ## 다가오기
+        turtle.ontimer(chase, 100)  ## 또 하기
+chase()  ## 시작`, ['if:', 'enemy.distance(t) > 20:'], '잡혔으면 글씨, 아니면 계속!', { play: { seq: [20], stamp: true } }),
+      boss('갈림길 직접 쓰기 🎮', '<b>chase</b> 명령 안이 비어 있어요. 거리가 <b>20</b>보다 가까우면 GAME OVER (Arial 28 bold, 가운데), 아니면 <b>10</b>씩 쫓아오게 만들어 보세요.',
+        J('t.penup()', 't.color("blue")', EN, 'def chase():', '    ', MOVE, KEYS, 'chase()'),
+        J('t.penup()', 't.color("blue")', EN, 'def chase():', '    if enemy.distance(t) < 20:', '        t.write("GAME OVER", align="center", font=("Arial", 28, "bold"))', '    else:', '        enemy.setheading(enemy.towards(t))', '        enemy.forward(10)', '        turtle.ontimer(chase, 100)', MOVE, KEYS, 'chase()'), 'if → write / else: → 보기, 가기, ontimer', P),
+    ]);
+  }
+
+  // ---------- 뱀 게임에서 함께 쓰는 코드 (25~29차시) ----------
+  const BODY = (n, gap = 20, head = 'darkgreen') => J('turtle.tracer(0)', 'snakes = []', `for i in range(${n}):`, '    body = turtle.Turtle()', '    body.shape("circle")', '    body.color("green")', '    body.penup()', '    body.speed(0)', `    body.goto(-60 - ${gap} * i, 0)`, '    snakes.append(body)', `snakes[0].color("${head}")`, 'turtle.update()', 'turtle.tracer(1)');
+  const FOLLOW = J('    for i in range(len(snakes) - 1, 0, -1):', '        snakes[i].goto(snakes[i-1].xcor(), snakes[i-1].ycor())', '    snakes[0].forward(20)');
+  const TURN = (name, no, deg) => J(`def ${name}():`, `    if snakes[0].heading() != ${no}:`, `        snakes[0].setheading(${deg})`);
+  const STEER = J(TURN('go_up', 270, 90), TURN('go_down', 90, 270), TURN('go_left', 0, 180), TURN('go_right', 180, 0));
+
+  // ---------- 25차시: 뱀 몸통 만들기 ----------
+  {
+    const P = { play: { stamp: true } };
+    const G = BODY(5);
+    set(25, [
+      card('몸통 한 칸 만들기 🟢', '뱀 몸통 한 칸도 거북이예요. 직접 써 보세요.', `W:body = turtle.Turtle()  ## 새 거북이\nW:body.shape("circle")  ## 동그라미 모양\nbody.color("green")\nbody.penup()\nW:body.goto(@, 0)  ## 자리`, '몸통 한 칸! 🟢'),
+      card('기차에 칸 붙이기 🚂', '<b>append</b> 는 기차 맨 뒤에 한 칸 붙이기예요.', `snakes = []\nbody = turtle.Turtle()\nbody.shape("circle")\nT:snakes.append(body)  ## 맨 뒤에 붙이기\nprint(len(snakes))  ## 몇 칸?`, '기차에 1칸이 탔어요!'),
+      fix('머리 색을 못 칠해요', '몸통 5칸을 만들었는데 마지막에 <b>에러</b>가 나요! 😵', G, '    snakes.append(body)', '', '만든 칸을 기차에 <b>붙여야</b> 해요.', P),
+      fix('한 점에 뭉쳤어요', '5칸인데 <b>한 칸</b>처럼 보여요! 😵', G, '-60 - 20 * i', '-60', '칸마다 자리가 달라야 해요. 번호표 <b>i</b> 를 써서 20씩 뒤로!', P),
+      fix('꼬리가 빨개요', '<b>머리</b>를 빨갛게 하려는데 <b>꼬리</b>가 빨개요! 😵', BODY(5, 20, 'red'), 'snakes[0].color', 'snakes[4].color', '머리는 기차의 <b>몇 번</b> 칸일까요?', P),
+      change('긴 뱀', '<b>8칸</b>짜리 뱀으로 바꿔 보세요.', G, BODY(8), '반복 횟수', P),
+      change('파란 머리 뱀', '머리를 <b>파란색</b>으로, 칸 사이를 <b>25</b>로 벌려 보세요.', G, BODY(5, 25, 'blue'), '색 이름과 goto 안의 숫자', P),
+      pick('뱀 3칸', '몸통 3칸을 만드는 코드를 골라 보세요.', 'turtle.tracer(0)', `
+snakes = []  ## 빈 기차
+for i in range(3):  ## 3번 해 줘
+    body = turtle.Turtle()  ## 새 칸
+    body.shape("circle")  ## 동그라미
+    body.color("green")  ## 초록
+    body.penup()  ## 펜 들기
+    body.goto(-20 * i, 0)  ## 20씩 뒤에
+    snakes.append(body)  ## 기차에 붙이기
+turtle.update()  ## 화면에 보여 주기`, ['snakes = body', 'body.goto(0, 0)'], '빈 기차를 먼저 만들고, 칸을 만들 때마다 붙여요.', P),
+      boss('얼룩 뱀 🐍', '<b>6칸</b> 뱀의 색이 <b>초록, 노랑(gold)</b> 번갈아 나오게 해 보세요. 머리는 따로 칠하지 않아요. 자리는 그대로!', sub(sub(G, 'range(5)', 'range(6)'), 'snakes[0].color("darkgreen")\n', ''),
+        sub(sub(sub(G, 'range(5)', 'range(6)'), 'snakes[0].color("darkgreen")\n', ''), '    body.color("green")', J('    colors = ["green", "gold"]', '    body.color(colors[i % 2])')), '색 2개 기차를 만들고 <b>i % 2</b> 로 꺼내요.', P),
+    ]);
+  }
+
+  // ---------- 26차시: 졸졸 따라오는 뱀 ----------
+  {
+    const P = { play: { seq: [6], stamp: true } };
+    const MV = J('def move():', FOLLOW, '    if snakes[0].xcor() < 80:', '        turtle.ontimer(move, 150)');
+    const G = J(BODY(5), MV, 'move()');
+    set(26, [
+      card('몸통이 머리 자리로 🎯', '뒤 칸은 <b>앞 칸이 있던 자리</b>로 가요. 1번 칸을 머리 자리로 옮겨 보세요.', `{\n${BODY(3)}\n}\nW:snakes[1].goto(snakes[0].xcor(), snakes[0].ycor())  ## 머리 자리로\nsnakes[0].forward(20)`, '따라왔어요!'),
+      card('꼬리부터 한꺼번에 🔁', '<b>range(4, 0, -1)</b> 은 4, 3, 2, 1 로 <b>거꾸로</b> 세요. 꼬리부터 옮겨야 해요.', `T:for i in range(4, 0, -1):  ## 거꾸로 세기\n    W:print(i)`, '4 3 2 1!'),
+      fix('뱀이 뭉쳐요', '기어가다 보면 몸통이 <b>한 점에 뭉쳐요!</b> 😵', G, 'range(len(snakes) - 1, 0, -1)', 'range(1, len(snakes))', '<b>꼬리부터</b> 옮겨야 해요. 거꾸로 세는 range!', P),
+      fix('머리가 안 가요', '뱀이 <b>움직이지 않아요!</b> 😵', G, '    snakes[0].forward(20)', '', '몸통이 따라가려면 <b>머리</b>가 먼저 앞으로 가야 해요.', P),
+      fix('한 번만 기어가요', '한 칸 가고 <b>멈춰요!</b> 😵', G, '        turtle.ontimer(move, 150)', '        pass', '다시 move 를 예약해야 해요.', P),
+      change('더 멀리 가기', '가로 위치가 <b>160</b>이 될 때까지 가게 바꿔 보세요.', G, sub(G, '< 80', '< 160'), 'if 줄의 숫자', { play: { seq: [15], stamp: true } }),
+      pick('기어가는 명령', '<b>move</b> 명령을 골라 만들어 보세요.', BODY(5), `
+def move():  ## 기어가는 명령
+    for i in range(len(snakes) - 1, 0, -1):  ## 꼬리부터
+        snakes[i].goto(snakes[i-1].xcor(), snakes[i-1].ycor())  ## 앞 칸 자리로
+    snakes[0].forward(20)  ## 머리는 앞으로
+    turtle.ontimer(move, 150)  ## 또 하기
+move()  ## 시작`, ['for i in range(len(snakes)):', 'snakes[i].forward(20)'], '몸통 먼저(꼬리부터), 머리는 그다음!', P),
+      boss('move 직접 쓰기 🐍', '몸통은 준비됐어요. <b>move</b> 명령을 직접 만들어 <b>위쪽</b>으로 기어가게 해 보세요. (머리를 위로 돌리고, 계속 ontimer 150)', J(BODY(5), 'snakes[0].setheading(90)', 'def move():', '    ', 'move()'),
+        J(BODY(5), 'snakes[0].setheading(90)', 'def move():', FOLLOW, '    turtle.ontimer(move, 150)', 'move()'), '① 꼬리부터 앞 칸 자리로 → ② 머리 forward(20) → ③ ontimer', P),
+    ]);
+  }
+
+  // ---------- 27차시: 방향키로 뱀 조종하기 ----------
+  {
+    const MV = J('def move():', FOLLOW, '    turtle.ontimer(move, 200)');
+    const G = J(BODY(5), MV, STEER, KEYS, 'move()');
+    const P = { play: { seq: [2, 'Up', 3, 'Left', 3, 'Down', 2, 'Right', 2], stamp: true } };
+    set(27, [
+      card('위쪽으로 돌기 ⬆️', '↑ 키를 누르면 머리가 위를 봐요. 명령을 직접 써 보세요.', `{\n${BODY(5)}\n}\nW:def go_up():  ## 위로 돌기\n    W:snakes[0].setheading(90)  ## 머리만 위를 보기\nW:turtle.onkey(go_up, "Up")  ## 키 연결\nturtle.listen()`, '머리가 위를 봐요!'),
+      card('반대 방향 막기 🙅', '아래로 가다가 바로 위로 가면 몸통을 물어요. <b>!=</b> 는 "같지 않으면" 이에요.', `def go_up():\n    T:if snakes[0].heading() != 270:  ## 아래를 보고 있지 않으면\n        W:snakes[0].setheading(90)\n{\n${BODY(5)}\n}\ngo_up()`, '아래를 볼 때는 위로 못 돌아요!'),
+      fix('위 키가 아래로 가요', '↑ 를 누르면 <b>아래</b>로 가요! 😵', G, TURN('go_up', 270, 90), TURN('go_up', 270, 270), '위쪽은 몇 도?', P),
+      fix('왼쪽 키가 안 먹어요', '← 키만 <b>말을 안 들어요!</b> 😵', G, 'turtle.onkey(go_left, "Left")', 'turtle.onkey(go_left, "left")', '키 이름의 첫 글자를 보세요.', P),
+      fix('뒤로 돌아가요', '오른쪽으로 가다가 ← 를 누르면 <b>거꾸로 돌아요!</b> 😵', G, TURN('go_left', 0, 180), TURN('go_left', 90, 180), '← 를 막아야 할 때는 지금 방향이 <b>몇 도</b>일 때일까요?', { play: { seq: [3, 'Left', 3, 'Up', 2], stamp: true } }),
+      change('더 긴 뱀 조종', '<b>8칸</b> 뱀으로 바꿔 보세요.', G, sub(G, 'range(5)', 'range(8)'), '몸통 만드는 반복 횟수', P),
+      pick('오른쪽 키 만들기', '→ 키를 골라 만들어 보세요. 왼쪽으로 가는 중에는 돌면 안 돼요.', J(BODY(5), 'snakes[0].setheading(90)', MV), `
+def go_right():  ## 오른쪽 명령
+    if snakes[0].heading() != 180:  ## 왼쪽을 보고 있지 않으면
+        snakes[0].setheading(0)  ## 오른쪽 보기
+turtle.onkey(go_right, "Right")  ## → 키 연결
+turtle.listen()  ## 귀 열기
+move()  ## 시작`, ['if snakes[0].heading() != 0:', 'snakes[0].setheading(180)'], '오른쪽은 0, 반대는 180', { play: { seq: [3, 'Right', 3], stamp: true } }),
+      boss('네 방향 중 두 개 ⬇️⬅️', '↑ → 는 있어요. <b>go_down</b> 과 <b>go_left</b> 를 만들고 키에 연결해 보세요. 반대 방향은 막아요!', J(BODY(5), MV, TURN('go_up', 270, 90), TURN('go_right', 180, 0), 'turtle.onkey(go_up, "Up")', 'turtle.onkey(go_right, "Right")', 'turtle.listen()', 'move()'),
+        G, '아래(270)는 90일 때 막고, 왼쪽(180)은 0일 때 막아요.', P),
+    ]);
+  }
+
+  // ---------- 28차시: 사과 먹고 길어지기 ----------
+  {
+    const APPLE = J('food = turtle.Turtle()', 'food.shape("circle")', 'food.color("red")', 'food.penup()', 'food.goto(40, 0)');
+    const GROW = J('def grow():', '    body = turtle.Turtle()', '    body.shape("circle")', '    body.color("green")', '    body.penup()', '    body.speed(0)', '    body.goto(snakes[-1].xcor(), snakes[-1].ycor())', '    snakes.append(body)');
+    const EAT = J('def eat():', '    if snakes[0].distance(food) < 15:', '        x = random.randint(-6, 6) * 20', '        y = random.randint(-4, 4) * 20', '        food.goto(x, y)', '        grow()');
+    const MV = J('def move():', FOLLOW, '    eat()', '    turtle.ontimer(move, 200)');
+    const G = J('import random', BODY(3), APPLE, GROW, EAT, MV, STEER, KEYS, 'move()');
+    const P = { play: { seq: [8, 'Up', 4], stamp: true } };
+    set(28, [
+      card('사과 만들기 🍎', '사과도 거북이! 직접 써 보세요.', `W:food = turtle.Turtle()  ## 사과 만들기\nW:food.shape("circle")  ## 동그라미\nW:food.color("red")  ## 빨간색\nfood.penup()\nW:food.goto(@, 0)  ## 자리`, '사과가 생겼어요! 🍎'),
+      card('몸통 늘리기 🆕', '새 칸을 만들어 <b>꼬리 자리</b>에 두고 기차에 붙여요. <b>snakes[-1]</b> 은 맨 뒤 칸이에요.', `{\n${BODY(3)}\n}\nbody = turtle.Turtle()\nbody.shape("circle")\nbody.color("green")\nbody.penup()\nW:body.goto(snakes[-1].xcor(), snakes[-1].ycor())  ## 꼬리 자리로\nW:snakes.append(body)  ## 붙이기\nprint(len(snakes))`, '4칸이 됐어요!'),
+      fix('먹어도 안 길어져요', '사과는 도망가는데 뱀이 <b>그대로</b>예요! 😵', G, '        grow()', '', '먹었을 때 <b>길어지는 명령</b>을 불러야 해요.', P),
+      fix('사과를 못 먹어요', '머리가 사과를 지나가는데 <b>아무 일도 없어요!</b> 😵', G, '    eat()\n', '', '움직일 때마다 먹었는지 확인해야 해요.', P),
+      fix('사과가 안 도망가요', '먹은 자리에 사과가 <b>계속</b> 있어요! 😵', G, '        food.goto(x, y)', '        pass', '고른 자리로 사과를 옮겨요.', P),
+      change('사과 위치 바꾸기', '사과를 <b>(100, 0)</b> 에 두어 보세요.', G, sub(G, 'food.goto(40, 0)', 'food.goto(100, 0)'), '처음 사과 자리의 숫자', { play: { seq: [1], stamp: true } }),
+      pick('먹으면 길어지기', '<b>eat</b> 명령을 골라 만들어 보세요.', J('import random', BODY(3), APPLE, GROW), `
+def eat():  ## 먹기 명령
+    if snakes[0].distance(food) < 15:  ## 사과가 가까우면
+        x = random.randint(-6, 6) * 20  ## 새 가로 자리
+        y = random.randint(-4, 4) * 20  ## 새 세로 자리
+        food.goto(x, y)  ## 사과 옮기기
+        grow()  ## 몸통 늘리기
+snakes[0].goto(40, 0)  ## 사과 자리로 가 보기
+eat()  ## 먹기`, ['if snakes[0].distance(food) > 15:', 'body()'], '가까우면 → 자리 고르기 → 옮기기 → 길어지기', P),
+      boss('eat 직접 쓰기 🍎', '<b>eat</b> 명령 안이 비어 있어요. 머리와 사과가 <b>15</b>보다 가까우면 사과를 아무 데나(가로 -6~6, 세로 -4~4 칸 × 20) 옮기고 길어지게 해 보세요.', sub(G, EAT, J('def eat():', '    ')), G, 'if distance < 15 → x → y → food.goto → grow()', P),
+    ]);
+  }
+
+  // ---------- 29차시: 벽·꼬리에 닿으면 끝 ----------
+  {
+    const END = J('    x = snakes[0].xcor()', '    y = snakes[0].ycor()', '    dead = False', '    if x > 140 or x < -140 or y > 90 or y < -90:', '        dead = True', '    for body in snakes[1:]:', '        if snakes[0].distance(body) < 10:', '            dead = True', '    if dead:', '        snakes[0].write("GAME OVER", align="center", font=("Arial", 24, "bold"))', '    else:', '        turtle.ontimer(move, 200)');
+    const MV = J('def move():', FOLLOW, END);
+    const G = J(BODY(5), MV, STEER, KEYS, 'move()');
+    const P = { play: { seq: [4, 'Up', 12], stamp: true } };
+    set(29, [
+      card('또는(or) 🧱', '<b>or</b> 는 "둘 중 하나라도". 네 벽을 한 줄에 검사해요.', `x = 200\ny = 0\nW:if x > 140 or x < -140:  ## 오른쪽 또는 왼쪽 벽\n    print("벽!")`, '200 은 벽 밖!'),
+      card('죽었나? 맞다/아니다 💀', '<b>dead</b> 상자에 <b>True</b>(맞다) 나 <b>False</b>(아니다) 를 넣어요. 첫 글자는 큰 글자!', `x = 200\nW:dead = False  ## 아직 안 죽음\nif x > 140:\n    W:dead = True  ## 죽음\nprint(dead)`, 'True! 벽에 닿았어요.'),
+      fix('위쪽 벽을 뚫어요', '위로 계속 올라가도 <b>안 끝나요!</b> 😵', G, ' or y > 90', '', '네 벽 중 어느 것이 빠졌나요?', P),
+      fix('시작하자마자 끝', '시작하자마자 <b>GAME OVER!</b> 😵', G, 'snakes[1:]', 'snakes', '머리(0번)가 <b>자기 자신</b>과 닿았다고 생각해요. 1번 칸부터!', P),
+      fix('한 칸 가고 멈춰요', '한 칸만 가고 <b>멈춰요!</b> 😵', G, '        turtle.ontimer(move, 200)', '        pass', '안 죽었으면 또 움직이게 예약해요.', P),
+      change('넓은 경기장', '벽을 <b>가로 ±200</b> 으로 넓혀 보세요.', G, sub(G, 'x > 140 or x < -140', 'x > 200 or x < -200'), 'if 줄의 가로 숫자 2개', { play: { seq: [20], stamp: true } }),
+      pick('게임 오버 검사', '<b>move</b> 의 검사 부분을 골라 만들어 보세요.', J(BODY(5), 'def move():', FOLLOW, '    x = snakes[0].xcor()'), `
+    if x > 140:  ## 오른쪽 벽에 닿았으면
+        snakes[0].write("GAME OVER", align="center", font=("Arial", 24, "bold"))  ## 끝 글씨
+    else:  ## 아니면
+        turtle.ontimer(move, 200)  ## 계속 가기
+move()  ## 시작`, ['if x < 140:', 'turtle.ontimer(move)'], '닿았으면 끝, 아니면 계속!', { play: { seq: [12], stamp: true } }),
+      boss('벽 검사 직접 쓰기 🧱', '검사 부분이 비어 있어요. 머리가 가로 ±140 또는 세로 ±90 을 넘으면 GAME OVER (Arial 24 bold, 가운데), 아니면 계속 가게 해 보세요.',
+        J(BODY(5), 'def move():', FOLLOW, '    x = snakes[0].xcor()', '    y = snakes[0].ycor()', '    ', STEER, KEYS, 'move()'),
+        J(BODY(5), 'def move():', FOLLOW, '    x = snakes[0].xcor()', '    y = snakes[0].ycor()', '    if x > 140 or x < -140 or y > 90 or y < -90:', '        snakes[0].write("GAME OVER", align="center", font=("Arial", 24, "bold"))', '    else:', '        turtle.ontimer(move, 200)', STEER, KEYS, 'move()'), 'if 조건 4개를 or 로 → write / else: → ontimer', P),
+    ]);
+  }
+
+  // ---------- 30차시: 나만의 그림판 ----------
+  {
+    const F = (name, line) => J(`def ${name}():`, `    ${line}`);
+    const KEY = (f, k) => `turtle.onkey(${f}, "${k}")`;
+    const FUNS = J(F('erase', 't.clear()'), F('red', 't.color("red")'), F('blue', 't.color("blue")'), F('thick', 't.pensize(12)'));
+    const G = J('t.pensize(4)', 't.color("green")', FUNS, 'turtle.onscreenclick(t.goto)', KEY('erase', 'c'), KEY('red', 'r'), KEY('blue', 'b'), KEY('thick', 't'), 'turtle.listen()');
+    const P = { play: { seq: [[100, 0], 'r', [100, 80], 'b', [0, 80], 't', [-100, 0]] } };
+    set(30, [
+      card('끌고 다니며 그리기 🖱️', '<b>ondrag</b> 는 "거북이를 잡고 끌면" 이에요. 따라 쓰고 실행한 뒤 <b>거북이를 잡고 끌어</b> 보세요.', `t.speed(0)\nT:t.ondrag(t.goto)  ## 끌면 따라가기`, '손으로 그리는 그림판! 🖌️'),
+      card('지우개와 색깔 키 🧽', 'c 는 지우개, r 은 빨강! 명령과 연결 줄을 직접 써 보세요.', `t.ondrag(t.goto)\nW:def erase():\n    W:t.clear()\ndef red():\n    W:t.color("red")\nW:turtle.onkey(erase, "c")\nturtle.onkey(red, "r")\nturtle.listen()`, '그림판에 도구가 생겼어요!'),
+      fix('파란색 대신 빨간색', '<b>b</b> 를 눌렀는데 <b>빨간색</b>이 돼요! 😵', G, F('blue', 't.color("blue")'), F('blue', 't.color("red")'), 'blue 명령 안의 색을 보세요.', P),
+      fix('굵기 키가 안 돼요', '<b>t</b> 키를 눌러도 선이 <b>안 굵어져요!</b> 😵', G, KEY('thick', 't'), KEY('thick', 'w'), 'onkey 줄의 키 이름을 확인해요.', P),
+      fix('클릭해도 안 그려져요', '눌러도 거북이가 <b>꼼짝도 안 해요!</b> 😵', G, 'turtle.onscreenclick(t.goto)', '', '"화면을 누르면 거기로 가" 줄이 필요해요.', P),
+      change('초록 키 달기', '<b>g</b> 키를 누르면 초록이 되게, blue 명령과 키를 <b>green</b> 으로 바꿔 보세요.', G, sub(sub(G, F('blue', 't.color("blue")'), F('green', 't.color("green")')), KEY('blue', 'b'), KEY('green', 'g')), '명령 이름, 색, onkey 의 이름과 키', { play: { seq: [[100, 0], 'r', [100, 80], 'g', [0, 80]] } }),
+      pick('나의 그림판', '클릭으로 그리고 지우는 그림판을 골라 만들어 보세요.', null, `
+t.pensize(6)  ## 굵은 펜
+def erase():  ## 지우개 명령
+    t.clear()  ## 모두 지우기
+turtle.onscreenclick(t.goto)  ## 누른 곳으로 선 긋기
+turtle.onkey(erase, "c")  ## c 키에 지우개
+turtle.listen()  ## 귀 열기`, ['t.ondrag(t.erase)', 'turtle.onkey(t.goto, "c")'], '명령을 만들고 → 클릭과 키에 연결해요.', { play: { seq: [[100, 0], [100, 80], 'c', [-80, 40], [-80, -60]] } }),
+      boss('금색 펜과 얇은 펜 ✨', '<b>g</b> 키 = 금색(gold), <b>s</b> 키 = 굵기 <b>2</b>. 명령 <b>gold</b> 와 <b>small</b> 을 만들고 연결해 보세요.', G,
+        sub(G, 'turtle.listen()', J(F('gold', 't.color("gold")'), F('small', 't.pensize(2)'), KEY('gold', 'g'), KEY('small', 's'), 'turtle.listen()')), '명령 2개 + onkey 2줄. listen 위에 써요.', { play: { seq: [[100, 0], 'g', [100, 80], 's', [-100, 80]] } }),
+    ]);
+  }
 })();
